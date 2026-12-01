@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Europa-ekspressen – Interaktivt spill for 6. trinn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f172a;
+      background-image: radial-gradient(circle at 20% 20%, #1e3a8a 0%, #0f172a 70%);
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    .flag-shadow {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.15);
+    }
+    .btn-pop {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+    }
+    .btn-pop:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .btn-pop:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes diceRoll {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-18deg) scale(1.15); }
+      50% { transform: rotate(18deg) scale(1.2); }
+      75% { transform: rotate(-10deg) scale(1.1); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .dice-rolling {
+      animation: diceRoll 0.45s ease-in-out;
+    }
+    @keyframes floatTrain {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .train-bounce {
+      animation: floatTrain 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toppbar -->
+  <header class="bg-slate-900/80 backdrop-blur-md border-b border-white/10 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shadow-lg text-2xl">
+          🚄
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white leading-none">Europa-ekspressen</h1>
+          <p class="text-xs text-sky-300 font-medium mt-0.5">Samfunnsfag • 6. trinn</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="home-btn" onclick="returnToSetup()" class="hidden px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold border border-white/15 btn-pop">
+          🏠 Nytt spill
+        </button>
+        <button onclick="toggleSound()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 btn-pop" title="Lyd av/på" aria-label="Lyd av eller på">
+          <span id="sound-icon" class="text-lg leading-none">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hovedinnhold -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+
+    <!-- ===================================================================== -->
+    <!-- SKJERM 1: OPPSETT & SPILLMODUS                                        -->
+    <!-- ===================================================================== -->
+    <section id="screen-setup" class="bg-white text-slate-900 rounded-3xl p-6 sm:p-9 shadow-2xl border border-sky-100 max-w-2xl mx-auto w-full animate-pop">
+      <div class="text-center">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase tracking-wider mb-2">
+          Interaktivt reisespill
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-display font-bold text-slate-900">Klar for avgang gjennom Europa?</h2>
+        <p class="text-slate-600 mt-2 text-sm sm:text-base max-w-lg mx-auto">
+          Kast terningen, reis fra land til land gjennom 16 europeiske hovedsteder og løs utfordringer underveis. Førstemann til målstreken i <strong>Oslo</strong> vinner!
+        </p>
+      </div>
+
+      <!-- Velg antall spillere -->
+      <div class="mt-7">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5 text-center">Velg hvordan dere vil spille</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <button type="button" onclick="selectMode(1)" id="mode-btn-1" class="mode-card p-4 rounded-2xl border-2 text-left transition btn-pop flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-blue-100 text-2xl flex items-center justify-center shrink-0">🧭</div>
+            <div>
+              <div class="font-bold text-slate-900 text-base">1 Spiller (Alene)</div>
+              <div class="text-xs text-slate-500 mt-0.5">Reis ruten på færrest mulig kast</div>
+            </div>
+          </button>
+
+          <button type="button" onclick="selectMode(2)" id="mode-btn-2" class="mode-card p-4 rounded-2xl border-2 text-left transition btn-pop flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-amber-100 text-2xl flex items-center justify-center shrink-0">⚔️</div>
+            <div>
+              <div class="font-bold text-slate-900 text-base">2 Spillere (Duell)</div>
+              <div class="text-xs text-slate-500 mt-0.5">Spill annenhver gang på samme iPad</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navnefelter -->
+      <div class="mt-6 space-y-3 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200">
+        <div>
+          <label for="p1-name" class="block text-xs font-extrabold text-blue-800 uppercase mb-1">Spiller 1 (Blått ekspresstog 🔵)</label>
+          <input type="text" id="p1-name" placeholder="Skriv navn..." maxlength="24"
+            class="w-full bg-white border-2 border-blue-200 rounded-xl px-4 py-2.5 font-bold text-slate-900 focus:outline-none focus:border-blue-600">
+        </div>
+
+        <div id="p2-input-group" class="hidden">
+          <label for="p2-name" class="block text-xs font-extrabold text-amber-800 uppercase mb-1">Spiller 2 (Gult ekspresstog 🟡)</label>
+          <input type="text" id="p2-name" placeholder="Skriv navn på motspiller..." maxlength="24"
+            class="w-full bg-white border-2 border-amber-200 rounded-xl px-4 py-2.5 font-bold text-slate-900 focus:outline-none focus:border-amber-500">
+        </div>
+      </div>
+
+      <!-- Spilleregler kort -->
+      <div class="mt-5 grid grid-cols-3 gap-2 text-center text-xs text-slate-600">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+          <div class="text-lg mb-0.5">🎲</div>
+          <strong class="text-emerald-900 block">Kast terning</strong>
+          Flytt 1–3 felt frem
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5">
+          <div class="text-lg mb-0.5">🧠</div>
+          <strong class="text-indigo-900 block">Svar riktig</strong>
+          Bonussteg & poeng
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+          <div class="text-lg mb-0.5">⚡</div>
+          <strong class="text-amber-900 block">Sjansefelt</strong>
+          Snarvei eller punktering!
+        </div>
+      </div>
+
+      <button onclick="startGame()" class="mt-7 w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-display font-bold text-xl shadow-lg btn-pop">
+        Start Europa-ekspressen! 🚀
+      </button>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SKJERM 2: SELVE SPILLBRETTET                                          -->
+    <!-- ===================================================================== -->
+    <section id="screen-board" class="hidden space-y-5 animate-pop">
+
+      <!-- Statuslinje for spillere & tur -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+        <!-- Spiller-kort -->
+        <div id="players-status-bar" class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Fylles ut av JS -->
+        </div>
+
+        <!-- Terning-kontroll -->
+        <div class="md:col-span-4 bg-white text-slate-900 rounded-3xl p-4 shadow-xl border-2 border-indigo-200 flex items-center justify-between gap-3">
+          <div>
+            <div id="turn-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase bg-blue-100 text-blue-800">
+              Din tur
+            </div>
+            <div id="turn-player-name" class="text-lg font-display font-bold text-slate-900 mt-0.5 truncate max-w-[150px]">
+              Spiller 1
+            </div>
+            <div id="turn-hint" class="text-xs text-slate-500">Kast terningen for å reise</div>
+          </div>
+
+          <button id="roll-dice-btn" onclick="rollDice()" class="px-5 py-3.5 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-display font-bold text-lg shadow-md btn-pop flex items-center gap-2 shrink-0">
+            <span id="dice-emoji" class="text-2xl">🎲</span>
+            <span>Kast!</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Reiseruten (16 stasjoner i slynge) -->
+      <div class="bg-slate-900/70 backdrop-blur-md border border-white/15 rounded-3xl p-4 sm:p-6 shadow-2xl">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span>🗺️</span> Reiserute: Lisboa ➔ Oslo (16 stasjoner)
+          </h3>
+          <span class="text-xs text-sky-300 font-semibold hidden sm:inline">⚡ = Sjansefelt med overraskelse</span>
+        </div>
+
+        <div id="board-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- 16 stasjoner rendres her -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SKJERM 3: SEIER & DIPLOM                                              -->
+    <!-- ===================================================================== -->
+    <section id="screen-victory" class="hidden bg-white text-slate-900 rounded-3xl p-6 sm:p-10 shadow-2xl border-8 border-double border-amber-400 max-w-2xl mx-auto w-full text-center animate-pop">
+      <div class="text-5xl sm:text-6xl mb-2">🏆</div>
+      <div class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-indigo-700">Samfunnsfag • 6. trinn</div>
+      <h2 class="text-3xl sm:text-4xl font-display font-bold text-slate-900 mt-1">MÅL NÅDD I OSLO!</h2>
+
+      <p id="victory-subtitle" class="text-slate-600 text-sm sm:text-base mt-2">
+        Gratulerer med å ha fullført reisen gjennom Europa!
+      </p>
+
+      <div id="victory-winner-name" class="text-2xl sm:text-4xl font-display font-bold text-indigo-700 my-3 py-2 px-6 border-b-2 border-dashed border-amber-400 inline-block">
+        Vinnernavn
+      </div>
+
+      <!-- Resultattavle -->
+      <div id="victory-stats" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-5 text-left">
+        <!-- Fylles ut av JS -->
+      </div>
+
+      <div class="mt-6 bg-blue-50 border border-blue-200 rounded-2xl p-3.5 text-xs sm:text-sm text-blue-900 font-semibold">
+        📸 <strong>Tips til Showbie:</strong> Ta et skjermbilde av denne skjermen og last det opp i samfunnsfagmappen!
+      </div>
+
+      <div class="mt-6 flex flex-col sm:flex-row justify-center gap-3">
+        <button onclick="returnToSetup()" class="px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow btn-pop">
+          🔄 Spill en runde til
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: OPPGAVE / UTFORDRING PÅ STASJONEN                              -->
+  <!-- ===================================================================== -->
+  <div id="challenge-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white text-slate-900 rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border-2 border-indigo-200 animate-pop my-auto">
+      <!-- Stasjon-header -->
+      <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div id="chal-flag" class="w-14 h-10 rounded-lg overflow-hidden flag-shadow shrink-0"></div>
+          <div>
+            <span id="chal-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase">
+              Stasjon 1
+            </span>
+            <h3 id="chal-country" class="text-xl sm:text-2xl font-display font-bold text-slate-900 leading-tight mt-0.5">
+              Land
+            </h3>
+          </div>
+        </div>
+        <div id="chal-player-pill" class="px-3 py-1.5 rounded-xl bg-blue-100 text-blue-900 text-xs font-extrabold">
+          Spiller 1
+        </div>
+      </div>
+
+      <!-- Lokalt språk-kort -->
+      <div id="chal-lang-card" class="mt-4 bg-sky-50 border border-sky-200 rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-900 flex items-center gap-1.5">
+            <span>🗣️</span> Lær språket: <span id="chal-lang-name" class="underline decoration-sky-400">Språk</span>
+          </span>
+          <span class="text-[11px] font-semibold text-sky-700">Lokale fraser</span>
+        </div>
+        <div id="chal-lang-phrases" class="grid grid-cols-3 gap-2 text-center">
+          <!-- Fylles ut av JS -->
+        </div>
+      </div>
+
+      <!-- Spørsmål -->
+      <div class="mt-4">
+        <p id="chal-question" class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+          Spørsmålstekst her?
+        </p>
+
+        <div id="chal-options" class="grid grid-cols-1 gap-2.5 mt-4">
+          <!-- Svaralternativer -->
+        </div>
+      </div>
+
+      <!-- Tilbakemelding -->
+      <div id="chal-feedback" class="hidden mt-5"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: SJANSEFELT (OVERRASKELSE UNDER REISEN)                          -->
+  <!-- ===================================================================== -->
+  <div id="event-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border-4 border-amber-400 text-center animate-pop">
+      <div id="event-emoji" class="text-5xl mb-3">⚡</div>
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold uppercase tracking-wider">
+        Hendelse på sporet!
+      </span>
+      <h3 id="event-title" class="text-2xl font-display font-bold text-slate-900 mt-2">
+        Hurtigtog-bonus!
+      </h3>
+      <p id="event-desc" class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+        Beskrivelse av hendelsen.
+      </p>
+      <button onclick="resolveEventCard()" class="mt-6 w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base shadow btn-pop">
+        Fortsett reisen ➔
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. INLINE SVG-FLAGG FOR ALLE 16 STASJONENE
+    // =========================================================================
+    const FLAGS = {
+      no: `<svg viewBox="0 0 22 16" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="22" height="16" fill="#BA0C2F"/><path d="M6 0h4v16H6zM0 6h22v4H0z" fill="#fff"/><path d="M7 0h2v16H7zM0 7h22v2H0z" fill="#00205B"/></svg>`,
+      se: `<svg viewBox="0 0 16 10" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="10" fill="#006AA7"/><path d="M5 0h2v10H5zM0 4h16v2H0z" fill="#FECC02"/></svg>`,
+      dk: `<svg viewBox="0 0 37 28" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="37" height="28" fill="#C8102E"/><path d="M12 0h4v28h-4zM0 12h37v4H0z" fill="#fff"/></svg>`,
+      fi: `<svg viewBox="0 0 18 11" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="18" height="11" fill="#fff"/><path d="M5 0h3v11H5zM0 4h18v3H0z" fill="#003580"/></svg>`,
+      is: `<svg viewBox="0 0 25 18" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="25" height="18" fill="#02529C"/><path d="M7 0h4v18H7zM0 7h25v4H0z" fill="#fff"/><path d="M8 0h2v18H8zM0 8h25v2H0z" fill="#DC1E35"/></svg>`,
+      gb: `<svg viewBox="0 0 60 30" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><clipPath id="gb-c"><path d="M0,0 v30 h60 v-30 z"/></clipPath><g clip-path="url(#gb-c)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="2"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>`,
+      de: `<svg viewBox="0 0 5 3" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="5" height="3" fill="#FFCE00"/><rect width="5" height="2" fill="#DD0000"/><rect width="5" height="1" fill="#000"/></svg>`,
+      fr: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#ED2939"/><rect width="2" height="2" fill="#fff"/><rect width="1" height="2" fill="#002395"/></svg>`,
+      es: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#AA151B"/><rect y="0.5" width="3" height="1" fill="#F1BF00"/><rect x="0.72" y="0.78" width="0.26" height="0.44" rx="0.04" fill="#AA151B" stroke="#78350f" stroke-width="0.03"/><circle cx="0.85" cy="1" r="0.06" fill="#F1BF00"/></svg>`,
+      it: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#CE2B37"/><rect width="2" height="2" fill="#fff"/><rect width="1" height="2" fill="#009246"/></svg>`,
+      gr: `<svg viewBox="0 0 27 18" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="27" height="18" fill="#0D5EAF"/><path d="M0 2h27v2H0zm0 4h27v2H0zm0 4h27v2H0zm0 4h27v2H0z" fill="#fff"/><rect width="10" height="10" fill="#0D5EAF"/><path d="M4 0h2v10H4zM0 4h10v2H0z" fill="#fff"/></svg>`,
+      nl: `<svg viewBox="0 0 9 6" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="9" height="6" fill="#21468B"/><rect width="9" height="4" fill="#fff"/><rect width="9" height="2" fill="#AE1C28"/></svg>`,
+      pl: `<svg viewBox="0 0 8 5" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="8" height="5" fill="#DC143C"/><rect width="8" height="2.5" fill="#fff"/></svg>`,
+      at: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#ED2939"/><rect y="0.667" width="3" height="0.667" fill="#fff"/></svg>`,
+      pt: `<svg viewBox="0 0 30 20" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="3.6" fill="#FFCC00"/><rect x="10.6" y="8.4" width="2.8" height="3.2" rx="0.8" fill="#fff" stroke="#FF0000" stroke-width="0.5"/></svg>`,
+      ro: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#CE1126"/><rect width="2" height="2" fill="#FCD116"/><rect width="1" height="2" fill="#002B7F"/></svg>`
+    };
+
+    // =========================================================================
+    // 2. DE 16 STASJONENE LANGS REISERUTEN (MED SPRÅK & SPØRSMÅL)
+    // =========================================================================
+    const STATIONS = [
+      {
+        id: 'pt', name: 'Portugal', capital: 'Lisboa', isStart: true,
+        lang: 'Portugisisk',
+        phrases: [
+          { no: 'Hei', local: 'Olá', pron: 'å-LA' },
+          { no: 'Takk', local: 'Obrigado / -a', pron: 'å-bri-GA-do' },
+          { no: 'Ha det', local: 'Tchau / Adeus', pron: 'tsjao' }
+        ],
+        q: 'På portugisisk sier man «Obrigado» (gutter) eller «Obrigada» (jenter). Hva betyr det?',
+        options: ['Tusen takk', 'God natt', 'Hvor er toget?', 'Unnskyld'],
+        correct: 0,
+        fact: '«Obrigado/Obrigada» betyr takk på portugisisk! Hovedstaden i Portugal heter Lisboa.'
+      },
+      {
+        id: 'es', name: 'Spania', capital: 'Madrid',
+        lang: 'Spansk',
+        phrases: [
+          { no: 'Hei', local: '¡Hola!', pron: 'Å-la' },
+          { no: 'Takk', local: 'Gracias', pron: 'GRA-sias' },
+          { no: 'Vær så snill', local: 'Por favor', pron: 'pår fa-VÅR' }
+        ],
+        q: 'Du er på kafé i Madrid og vil være høflig. Hva sier du for «Takk» på spansk?',
+        options: ['Gracias', 'Merci', 'Grazie', 'Danke'],
+        correct: 0,
+        fact: '«Gracias» betyr takk på spansk – et språk som snakkes av over 500 millioner mennesker i verden!'
+      },
+      {
+        id: 'fr', name: 'Frankrike', capital: 'Paris', isChance: true,
+        lang: 'Fransk',
+        phrases: [
+          { no: 'God dag / Hei', local: 'Bonjour', pron: 'bång-SJUR' },
+          { no: 'Takk', local: 'Merci', pron: 'mer-SI' },
+          { no: 'Ha det', local: 'Au revoir', pron: 'å rø-VOAR' }
+        ],
+        q: 'Hvilken fransk hilsen bruker man når man går inn i et bakeri i Paris på dagtid?',
+        options: ['Bonjour', 'Guten Tag', 'Buongiorno', 'Kalimera'],
+        correct: 0,
+        fact: '«Bonjour» betyr god dag/hei på fransk, og «Merci» betyr takk!'
+      },
+      {
+        id: 'gb', name: 'Storbritannia', capital: 'London',
+        lang: 'Engelsk',
+        phrases: [
+          { no: 'Unnskyld / Beklager', local: 'Excuse me / Sorry', pron: 'eks-KJUZ mi' },
+          { no: 'Vær så snill', local: 'Please', pron: 'pliiz' },
+          { no: 'Takk skal du ha', local: 'Thank you', pron: 'thænk ju' }
+        ],
+        q: 'Hvilket høflighetsord bruker britene nesten i hver eneste setning når de ber om noe?',
+        options: ['Please', 'Prego', 'Por favor', 'Bitte'],
+        correct: 0,
+        fact: 'I Storbritannia er høflighet superviktig («Please» og «Thank you»), og bilene kjører på venstre side av veien!'
+      },
+      {
+        id: 'nl', name: 'Nederland', capital: 'Amsterdam',
+        lang: 'Nederlandsk',
+        phrases: [
+          { no: 'Hei', local: 'Hallo / Hoi', pron: 'ha-LÅ / håj' },
+          { no: 'Takk', local: 'Dank je wel', pron: 'dank jø vel' },
+          { no: 'Ha det', local: 'Doei', pron: 'dui' }
+        ],
+        q: 'Hvorfor betyr navnet Nederland egentlig «de lave landene»?',
+        options: ['Fordi menneskene er veldig lave', 'Fordi landet er paddeflatt og ligger delvis under havet', 'Fordi husene bare har én etasje', 'Fordi det ligger lengst sør i Europa'],
+        correct: 1,
+        fact: 'Omtrent en tredjedel av Nederland ligger under havoverflaten – og nederlandsk ligner litt på både tysk og engelsk!'
+      },
+      {
+        id: 'de', name: 'Tyskland', capital: 'Berlin', isChance: true,
+        lang: 'Tysk',
+        phrases: [
+          { no: 'God dag', local: 'Guten Tag', pron: 'GU-ten tak' },
+          { no: 'Takk', local: 'Danke schön', pron: 'DAN-kø sjøn' },
+          { no: 'Vær så god / snill', local: 'Bitte', pron: 'BIT-te' }
+        ],
+        q: 'Du har nettopp kjøpt en saltkringle (Brezel) i Berlin. Hva sier du for «Takk» på tysk?',
+        options: ['Danke', 'Merci', 'Dziękuję', 'Kiitos'],
+        correct: 0,
+        fact: '«Danke» betyr takk på tysk, og «Bitte» brukes både for «vær så snill» og «vær så god»!'
+      },
+      {
+        id: 'at', name: 'Østerrike', capital: 'Wien',
+        lang: 'Tysk (østerriksk)',
+        phrases: [
+          { no: 'Hei / Hilsen', local: 'Grüß Gott / Servus', pron: 'gryss gåt / SER-vus' },
+          { no: 'Takk', local: 'Danke', pron: 'DAN-kø' },
+          { no: 'Ha det', local: 'Auf Wiedersehen', pron: 'aof VI-der-se-en' }
+        ],
+        q: 'I Østerrike snakker man tysk, men bruker ofte en egen koselig hilsen når man møtes. Hvilken?',
+        options: ['Servus / Grüß Gott', 'Buna ziua', 'Hej då', 'Takk fyrir'],
+        correct: 0,
+        fact: 'I Østerrike og Sør-Tyskland sier venner ofte «Servus!» når de møtes, og Wien kalles «musikkens hovedstad»!'
+      },
+      {
+        id: 'it', name: 'Italia', capital: 'Roma',
+        lang: 'Italiensk',
+        phrases: [
+          { no: 'Hei / Ha det', local: 'Ciao!', pron: 'tsjao' },
+          { no: 'Takk', local: 'Grazie', pron: 'GRAT-sie' },
+          { no: 'Vær så god', local: 'Prego', pron: 'PRE-gå' }
+        ],
+        q: 'På italiensk finnes det ett kjent ord som betyr BÅDE «hei» og «ha det». Hvilket ord er det?',
+        options: ['Ciao', 'Grazie', 'Pizza', 'Arrivederci'],
+        correct: 0,
+        fact: '«Ciao» brukes både når man møtes og når man sier ha det på italiensk!'
+      },
+      {
+        id: 'gr', name: 'Hellas', capital: 'Athen', isChance: true,
+        lang: 'Gresk (med eget alfabet!)',
+        phrases: [
+          { no: 'Hei', local: 'Γειά σου (Yassas)', pron: 'JA-sas' },
+          { no: 'Takk', local: 'Ευχαριστώ', pron: 'ef-kha-ri-STÅ' },
+          { no: 'Ja / Nei', local: 'Ναι / Όχι', pron: 'ne / Å-khi' }
+        ],
+        q: 'Pass på i Hellas! Ordet «Nai» (Ναι) høres ut som «nei» på norsk, men hva betyr det egentlig på gresk?',
+        options: ['Ja!', 'Kanskje', 'Takk', 'Ha det'],
+        correct: 0,
+        fact: 'På gresk betyr «Nai» faktisk JA, mens «Okhi» betyr nei – det kan være lurt å huske i Athen!'
+      },
+      {
+        id: 'ro', name: 'Romania', capital: 'București',
+        lang: 'Rumensk',
+        phrases: [
+          { no: 'God dag / Hei', local: 'Bună ziua', pron: 'BO-nø ZI-oa' },
+          { no: 'Takk', local: 'Mulțumesc', pron: 'mol-tso-MESK' },
+          { no: 'Ha det', local: 'La revedere', pron: 'la re-ve-DE-re' }
+        ],
+        q: 'Hvilken språkfamilie tilhører rumensk, selv om landet ligger i Øst-Europa?',
+        options: ['Romanske språk (i slekt med latin, italiensk og spansk)', 'Skandinaviske språk', 'Keltiske språk', 'Finsk-ugriske språk'],
+        correct: 0,
+        fact: 'Rumensk stammer fra latin (romernes språk), og navnet Romania betyr «romernes land»!'
+      },
+      {
+        id: 'pl', name: 'Polen', capital: 'Warszawa',
+        lang: 'Polsk',
+        phrases: [
+          { no: 'Hei', local: 'Cześć', pron: 'tsjesjtsj' },
+          { no: 'God dag', local: 'Dzień dobry', pron: 'dzjen DÅB-ry' },
+          { no: 'Takk', local: 'Dziękuję', pron: 'dzjen-KO-je' }
+        ],
+        q: 'Hva heter hovedstaden i Polen?',
+        options: ['Kraków', 'Praha', 'Warszawa', 'Budapest'],
+        correct: 2,
+        fact: 'Warszawa er Polens hovedstad, og «Cześć» (uttales omtrent «tsjesjtsj») betyr hei på polsk!'
+      },
+      {
+        id: 'dk', name: 'Danmark', capital: 'København', isChance: true,
+        lang: 'Dansk',
+        phrases: [
+          { no: 'Hyggelig / Koselig', local: 'Hygge', pron: 'HYG-ge' },
+          { no: 'Frokost (lunsj!)', local: 'Frokost', pron: 'FRÅ-kåst' },
+          { no: 'Tusen takk', local: 'Mange tak', pron: 'MANG-e tak' }
+        ],
+        q: 'Dansk og norsk ligner veldig, men ett ord lurer mange nordmenn: Hva betyr «frokost» i Danmark?',
+        options: ['Lunsj (mat midt på dagen)', 'Kveldsmat', 'Middag', 'Dessert'],
+        correct: 0,
+        fact: 'På dansk betyr «frokost» lunsj, mens måltidet om morgenen heter «morgenmad»!'
+      },
+      {
+        id: 'se', name: 'Sverige', capital: 'Stockholm',
+        lang: 'Svensk',
+        phrases: [
+          { no: 'Kaffepause med bolle', local: 'Fika', pron: 'FI-ka' },
+          { no: 'Gøy / Morsomt', local: 'Roligt', pron: 'RO-ligt' },
+          { no: 'Ha det bra', local: 'Hej då', pron: 'hej då' }
+        ],
+        q: 'Hvis en svensk venn sier at turen var «jätteroligt», hva mener hun da?',
+        options: ['At turen var kjempegøy / morsom!', 'At turen var veldig rolig og stille', 'At turen var kjedelig', 'At turen var skummel'],
+        correct: 0,
+        fact: 'På svensk betyr «roligt» morsomt/gøy, mens «lugnt» betyr rolig!'
+      },
+      {
+        id: 'fi', name: 'Finland', capital: 'Helsingfors',
+        lang: 'Finsk (og svensk)',
+        phrases: [
+          { no: 'Hei', local: 'Moi / Hei', pron: 'måj / hej' },
+          { no: 'Takk', local: 'Kiitos', pron: 'KI-tås' },
+          { no: 'Badstue', local: 'Sauna', pron: 'SAO-na' }
+        ],
+        q: 'Finsk er IKKE i slekt med norsk og svensk, men ett finsk ord brukes over hele verden. Hvilket?',
+        options: ['Sauna (badstue)', 'Smørrebrød', 'Fiesta', 'Baguette'],
+        correct: 0,
+        fact: '«Sauna» er et ekte finsk ord, og «Kiitos» betyr takk på finsk!'
+      },
+      {
+        id: 'is', name: 'Island', capital: 'Reykjavik',
+        lang: 'Islandsk',
+        phrases: [
+          { no: 'God dag', local: 'Góðan daginn', pron: 'GÅ-dan DAI-in' },
+          { no: 'Takk', local: 'Takk fyrir', pron: 'takk FI-rir' },
+          { no: 'Ha det', local: 'Bless', pron: 'bless' }
+        ],
+        q: 'Hvorfor klarer islendingene å lese 1000 år gamle vikingsagaer uten å oversette dem?',
+        options: ['Fordi islandsk har forandret seg veldig lite siden vikingtiden', 'Fordi sagaene er skrevet på engelsk', 'Fordi de bruker tegnspråk', 'Fordi alle lærer latin i barnehagen'],
+        correct: 0,
+        fact: 'Islandsk ligner fortsatt på språket vikingene snakket i Norge for 1000 år siden!'
+      },
+      {
+        id: 'no', name: 'Norge', capital: 'Oslo', isGoal: true,
+        lang: 'Norsk (bokmål, nynorsk & samisk)',
+        phrases: [
+          { no: 'Hei (bokmål/nynorsk)', local: 'Hei / Hallo', pron: 'hei' },
+          { no: 'Hei (nordsamisk)', local: 'Bures', pron: 'BO-res' },
+          { no: 'Takk (nordsamisk)', local: 'Giitu', pron: 'GI-to' }
+        ],
+        q: 'Siste etappe! Hva betyr «Bures» og «Giitu» på nordsamisk, som er et av Norges offisielle språk?',
+        options: ['Hei og takk!', 'God natt og sov godt', 'Fjell og fjord', 'Snø og is'],
+        correct: 0,
+        fact: '«Bures» betyr hei og «Giitu» betyr takk på nordsamisk. Velkommen i mål i Oslo!'
+      }
+    ];
+
+    const CHANCE_EVENTS = [
+      {
+        emoji: '🚄💨',
+        title: 'Interrail-ekspressen!',
+        desc: 'Du rekker et superraskt høyhastighetstog og suser 2 stasjoner ekstra fremover på kartet!',
+        move: 2
+      },
+      {
+        emoji: '🥐☕',
+        title: 'Hyggelig kafépause!',
+        desc: 'Du finner et lokalt bakeri, lærer tre nye ord på det lokale språket og får +2 bonuspoeng!',
+        bonusPoints: 2,
+        move: 0
+      },
+      {
+        emoji: '🧳🔄',
+        title: 'Glemte sekken på perrongen!',
+        desc: 'Oi! Du må ta lokaltoget 1 stasjon tilbake for å hente reisesekken din.',
+        move: -1
+      },
+      {
+        emoji: '🗺️✨',
+        title: 'Snarvei gjennom tunnelen!',
+        desc: 'Du finner en direkte togtunnel under fjellene og rykker 1 stasjon ekstra frem!',
+        move: 1
+      }
+    ];
+
+    // =========================================================================
+    // 3. LYDEFFEKTER (WEB AUDIO API)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'dice') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.setValueAtTime(380, now + 0.08);
+          osc.frequency.setValueAtTime(520, now + 0.16);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.28);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.12);
+            g.gain.setValueAtTime(0.18, now + i * 0.12);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.45);
+            o.start(now + i * 0.12);
+            o.stop(now + i * 0.12 + 0.45);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    // =========================================================================
+    // 4. SPILLTILSTAND & OPPSETT
+    // =========================================================================
+    let numPlayers = 1;
+    let gameState = null;
+    let pendingEvent = null;
+
+    function selectMode(count) {
+      numPlayers = count;
+      const b1 = document.getElementById('mode-btn-1');
+      const b2 = document.getElementById('mode-btn-2');
+      const p2Group = document.getElementById('p2-input-group');
+
+      if (count === 1) {
+        b1.classList.add('border-blue-600', 'bg-blue-50/70');
+        b1.classList.remove('border-slate-200');
+        b2.classList.remove('border-amber-500', 'bg-amber-50/70');
+        b2.classList.add('border-slate-200');
+        p2Group.classList.add('hidden');
+      } else {
+        b2.classList.add('border-amber-500', 'bg-amber-50/70');
+        b2.classList.remove('border-slate-200');
+        b1.classList.remove('border-blue-600', 'bg-blue-50/70');
+        b1.classList.add('border-slate-200');
+        p2Group.classList.remove('hidden');
+      }
+    }
+
+    function returnToSetup() {
+      document.getElementById('screen-board').classList.add('hidden');
+      document.getElementById('screen-victory').classList.add('hidden');
+      document.getElementById('challenge-modal').classList.add('hidden');
+      document.getElementById('event-modal').classList.add('hidden');
+      document.getElementById('home-btn').classList.add('hidden');
+      document.getElementById('screen-setup').classList.remove('hidden');
+    }
+
+    function startGame() {
+      const n1 = document.getElementById('p1-name').value.trim() || 'Spiller 1';
+      const n2 = document.getElementById('p2-name').value.trim() || 'Spiller 2';
+
+      const players = [
+        { id: 0, name: n1, pos: 0, score: 0, turns: 0, color: 'blue', icon: '🔵' }
+      ];
+      if (numPlayers === 2) {
+        players.push({ id: 1, name: n2, pos: 0, score: 0, turns: 0, color: 'amber', icon: '🟡' });
+      }
+
+      gameState = {
+        players,
+        currentTurn: 0,
+        busy: false
+      };
+
+      document.getElementById('screen-setup').classList.add('hidden');
+      document.getElementById('screen-victory').classList.add('hidden');
+      document.getElementById('screen-board').classList.remove('hidden');
+      document.getElementById('home-btn').classList.remove('hidden');
+
+      renderBoard();
+      updateTurnUI();
+    }
+
+    // =========================================================================
+    // 5. RENDERING AV BRETT & SPILLERSTATUS
+    // =========================================================================
+    function renderBoard() {
+      // Spillerstatus-kort
+      const statusBar = document.getElementById('players-status-bar');
+      statusBar.innerHTML = gameState.players.map((p, idx) => {
+        const isTurn = idx === gameState.currentTurn;
+        const station = STATIONS[p.pos];
+        const borderClass = p.color === 'blue'
+          ? (isTurn ? 'border-blue-500 ring-2 ring-blue-400/50 bg-slate-800' : 'border-white/10 bg-slate-800/60')
+          : (isTurn ? 'border-amber-400 ring-2 ring-amber-400/50 bg-slate-800' : 'border-white/10 bg-slate-800/60');
+
+        return `
+          <div class="rounded-2xl p-3.5 border-2 ${borderClass} transition flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl ${p.color === 'blue' ? 'bg-blue-600' : 'bg-amber-400 text-slate-950'} flex items-center justify-center text-xl font-bold shrink-0">
+                🚆
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs">${p.icon}</span>
+                  <span class="font-bold text-white truncate">${p.name}</span>
+                </div>
+                <div class="text-xs text-sky-300 truncate mt-0.5">
+                  Stasjon ${p.pos + 1}/16: <strong>${station.name}</strong>
+                </div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-extrabold text-amber-400">⭐ ${p.score} p</div>
+              <div class="text-[11px] text-slate-400">${p.turns} kast</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 16 stasjoner
+      const grid = document.getElementById('board-grid');
+      grid.innerHTML = STATIONS.map((st, idx) => {
+        const playersHere = gameState.players.filter(p => p.pos === idx);
+        const hasPlayers = playersHere.length > 0;
+
+        let cardStyle = 'bg-slate-800/90 border-slate-700';
+        if (st.isGoal) cardStyle = 'bg-gradient-to-br from-emerald-900/90 to-teal-900/90 border-emerald-400';
+        else if (st.isStart) cardStyle = 'bg-gradient-to-br from-blue-900/90 to-indigo-900/90 border-blue-400';
+        else if (st.isChance) cardStyle = 'bg-slate-800/95 border-amber-500/60';
+
+        if (hasPlayers) {
+          cardStyle += ' ring-2 ring-white shadow-lg';
+        }
+
+        return `
+          <div class="relative rounded-2xl p-3 border-2 ${cardStyle} flex flex-col justify-between min-h-[104px] transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-white/15 text-white font-display font-bold text-xs flex items-center justify-center">
+                  ${idx + 1}
+                </span>
+                <div class="w-8 h-5.5 rounded overflow-hidden flag-shadow shrink-0">
+                  ${FLAGS[st.id]}
+                </div>
+              </div>
+
+              ${st.isStart ? '<span class="px-2 py-0.5 rounded-md bg-blue-500 text-white text-[10px] font-extrabold uppercase">Start</span>' : ''}
+              ${st.isGoal ? '<span class="px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[10px] font-extrabold uppercase">Mål 🏁</span>' : ''}
+              ${st.isChance ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-xs font-extrabold" title="Sjansefelt">⚡</span>' : ''}
+            </div>
+
+            <div class="mt-2">
+              <div class="font-bold text-white text-sm sm:text-base leading-tight">${st.name}</div>
+              <div class="text-xs text-slate-300">${st.capital}</div>
+            </div>
+
+            <!-- Togbrikker på stasjonen -->
+            <div class="mt-2 flex items-center gap-1.5 min-h-[26px]">
+              ${playersHere.map(p => `
+                <span class="train-bounce inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-extrabold shadow ${p.color === 'blue' ? 'bg-blue-500 text-white' : 'bg-amber-400 text-slate-950'}">
+                  🚆 ${p.name.split(' ')[0]}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateTurnUI() {
+      const p = gameState.players[gameState.currentTurn];
+      const badge = document.getElementById('turn-badge');
+      const nameEl = document.getElementById('turn-player-name');
+      const btn = document.getElementById('roll-dice-btn');
+
+      badge.textContent = numPlayers === 1 ? 'Din reise' : `Spiller ${p.id + 1} sin tur`;
+      badge.className = p.color === 'blue'
+        ? 'inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase bg-blue-100 text-blue-800'
+        : 'inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase bg-amber-100 text-amber-900';
+
+      nameEl.textContent = p.name;
+      btn.disabled = gameState.busy;
+    }
+
+    // =========================================================================
+    // 6. TERNINGKAST, BEVEGELSE & UTFORDRINGER
+    // =========================================================================
+    function rollDice() {
+      if (gameState.busy) return;
+      gameState.busy = true;
+      updateTurnUI();
+      playSound('dice');
+
+      const diceEl = document.getElementById('dice-emoji');
+      const hintEl = document.getElementById('turn-hint');
+      diceEl.classList.add('dice-rolling');
+
+      // Terning 1, 2 eller 3 steg for passe tempo på 16 felt
+      const steps = Math.floor(Math.random() * 3) + 1;
+      const diceFaces = ['1️⃣', '2️⃣', '3️⃣'];
+
+      setTimeout(() => {
+        diceEl.classList.remove('dice-rolling');
+        diceEl.textContent = diceFaces[steps - 1];
+        hintEl.textContent = `Du kastet ${steps}! Flytter ${steps} steg...`;
+
+        const player = gameState.players[gameState.currentTurn];
+        player.turns++;
+        player.pos = Math.min(STATIONS.length - 1, player.pos + steps);
+        renderBoard();
+
+        setTimeout(() => {
+          openStationChallenge(player);
+        }, 450);
+      }, 450);
+    }
+
+    function openStationChallenge(player) {
+      const station = STATIONS[player.pos];
+      const modal = document.getElementById('challenge-modal');
+
+      document.getElementById('chal-flag').innerHTML = FLAGS[station.id];
+      document.getElementById('chal-badge').textContent = `Stasjon ${player.pos + 1} av 16 • ${station.capital}`;
+      document.getElementById('chal-country').textContent = station.name;
+
+      // Fyll ut lokalt språk-kort
+      document.getElementById('chal-lang-name').textContent = station.lang;
+      document.getElementById('chal-lang-phrases').innerHTML = station.phrases.map(ph => `
+        <div class="bg-white rounded-xl p-2 border border-sky-200/80 shadow-2xs">
+          <div class="text-[11px] font-semibold text-slate-500">${ph.no}</div>
+          <div class="text-xs sm:text-sm font-extrabold text-indigo-900 mt-0.5">${ph.local}</div>
+          <div class="text-[10px] font-medium text-sky-700 mt-0.5">(${ph.pron})</div>
+        </div>
+      `).join('');
+
+      const pill = document.getElementById('chal-player-pill');
+      pill.textContent = `${player.icon} ${player.name}`;
+      pill.className = player.color === 'blue'
+        ? 'px-3 py-1.5 rounded-xl bg-blue-100 text-blue-900 text-xs font-extrabold'
+        : 'px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-extrabold';
+
+      document.getElementById('chal-question').textContent = station.q;
+
+      const optionsBox = document.getElementById('chal-options');
+      optionsBox.innerHTML = station.options.map((opt, idx) => `
+        <button onclick="submitAnswer(${idx})" id="chal-opt-${idx}"
+          class="chal-btn w-full p-3.5 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/60 text-left font-bold text-slate-800 text-base transition btn-pop flex items-center justify-between">
+          <span>${opt}</span>
+          <span class="opt-icon text-xl"></span>
+        </button>
+      `).join('');
+
+      const fb = document.getElementById('chal-feedback');
+      fb.classList.add('hidden');
+      fb.innerHTML = '';
+
+      modal.classList.remove('hidden');
+    }
+
+    function submitAnswer(chosenIdx) {
+      const player = gameState.players[gameState.currentTurn];
+      const station = STATIONS[player.pos];
+      const isCorrect = chosenIdx === station.correct;
+
+      document.querySelectorAll('.chal-btn').forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:border-indigo-500', 'hover:bg-indigo-50/60');
+      });
+
+      const chosenBtn = document.getElementById(`chal-opt-${chosenIdx}`);
+      const correctBtn = document.getElementById(`chal-opt-${station.correct}`);
+
+      if (isCorrect) {
+        playSound('correct');
+        chosenBtn.classList.add('border-emerald-500', 'bg-emerald-100');
+        chosenBtn.querySelector('.opt-icon').textContent = '✅';
+        player.score += 3;
+      } else {
+        playSound('wrong');
+        chosenBtn.classList.add('border-rose-500', 'bg-rose-100');
+        chosenBtn.querySelector('.opt-icon').textContent = '❌';
+        correctBtn.classList.add('border-emerald-500', 'bg-emerald-50');
+        correctBtn.querySelector('.opt-icon').textContent = '✅';
+      }
+
+      renderBoard();
+
+      const fb = document.getElementById('chal-feedback');
+      fb.classList.remove('hidden');
+      fb.innerHTML = `
+        <div class="p-4 rounded-2xl border-2 ${isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'} animate-pop">
+          <div class="font-extrabold text-base">
+            ${isCorrect ? '🎉 Riktig svar! +3 poeng!' : '❌ Ikke helt riktig denne gangen!'}
+          </div>
+          <p class="text-sm mt-1 leading-relaxed">${station.fact}</p>
+          <button onclick="finishStationTurn(${isCorrect})" class="mt-4 w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow btn-pop">
+            Videre ➔
+          </button>
+        </div>
+      `;
+      fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function finishStationTurn(wasCorrect) {
+      document.getElementById('challenge-modal').classList.add('hidden');
+      const player = gameState.players[gameState.currentTurn];
+      const station = STATIONS[player.pos];
+
+      // Sjekk om spilleren allerede har nådd målet i Oslo
+      if (player.pos >= STATIONS.length - 1) {
+        triggerVictory(player);
+        return;
+      }
+
+      // Hvis stasjonen er et sjansefelt, utløs en tilfeldig hendelse
+      if (station.isChance) {
+        const ev = CHANCE_EVENTS[Math.floor(Math.random() * CHANCE_EVENTS.length)];
+        pendingEvent = ev;
+        document.getElementById('event-emoji').textContent = ev.emoji;
+        document.getElementById('event-title').textContent = ev.title;
+        document.getElementById('event-desc').textContent = ev.desc;
+        document.getElementById('event-modal').classList.remove('hidden');
+        return;
+      }
+
+      endTurn();
+    }
+
+    function resolveEventCard() {
+      document.getElementById('event-modal').classList.add('hidden');
+      const player = gameState.players[gameState.currentTurn];
+
+      if (pendingEvent) {
+        if (pendingEvent.bonusPoints) {
+          player.score += pendingEvent.bonusPoints;
+        }
+        if (pendingEvent.move !== 0) {
+          player.pos = Math.max(0, Math.min(STATIONS.length - 1, player.pos + pendingEvent.move));
+        }
+        pendingEvent = null;
+        renderBoard();
+
+        if (player.pos >= STATIONS.length - 1) {
+          triggerVictory(player);
+          return;
+        }
+      }
+
+      endTurn();
+    }
+
+    function endTurn() {
+      if (numPlayers === 2) {
+        gameState.currentTurn = gameState.currentTurn === 0 ? 1 : 0;
+      }
+      gameState.busy = false;
+      document.getElementById('dice-emoji').textContent = '🎲';
+      document.getElementById('turn-hint').textContent = 'Kast terningen for å reise';
+      renderBoard();
+      updateTurnUI();
+    }
+
+    // =========================================================================
+    // 7. SEIERSSKJERM
+    // =========================================================================
+    function triggerVictory(winner) {
+      playSound('win');
+      document.getElementById('screen-board').classList.add('hidden');
+      document.getElementById('screen-victory').classList.remove('hidden');
+
+      document.getElementById('victory-winner-name').textContent = `${winner.icon} ${winner.name}`;
+
+      if (numPlayers === 1) {
+        document.getElementById('victory-subtitle').textContent =
+          `Du reiste hele veien fra Lisboa til Oslo på ${winner.turns} terningkast og samlet ${winner.score} poeng!`;
+      } else {
+        document.getElementById('victory-subtitle').textContent =
+          `${winner.name} kom først til målstreken i Oslo etter ${winner.turns} kast!`;
+      }
+
+      const statsBox = document.getElementById('victory-stats');
+      statsBox.innerHTML = gameState.players.map(p => {
+        const isWin = p.id === winner.id;
+        return `
+          <div class="rounded-2xl p-4 border-2 ${isWin ? 'bg-amber-50 border-amber-400' : 'bg-slate-50 border-slate-200'}">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-900 text-base">${p.icon} ${p.name}</span>
+              ${isWin ? '<span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">Vinner 🏆</span>' : ''}
+            </div>
+            <div class="mt-2 text-sm text-slate-700 space-y-1">
+              <div>Poeng: <strong>${p.score} ⭐</strong></div>
+              <div>Stasjon nådd: <strong>${p.pos + 1} / 16 (${STATIONS[p.pos].name})</strong></div>
+              <div>Antall terningkast: <strong>${p.turns}</strong></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Initialiser modusvalg ved oppstart
+    selectMode(1);
+  </script>
+</body>
+</html>

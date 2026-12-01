@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Europa-mesteren: 3 nivåer til toppen – 6. trinn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f172a;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.16) 0%, transparent 45%);
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    .flag-shadow {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.15);
+    }
+    .btn-pop {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-pop:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .btn-pop:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toppbar -->
+  <header class="bg-slate-900/90 backdrop-blur-md border-b border-white/10 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-950 flex items-center justify-center shadow-lg text-2xl">
+          🏔️
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white leading-none">Europa-mesteren</h1>
+          <p class="text-xs text-emerald-300 font-medium mt-0.5">3 nivåer fra lett til vanskelig • 6. trinn</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="header-stats" class="hidden bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-amber-300">
+          ⭐ <span id="header-total-score">0</span> p
+        </div>
+        <button id="map-nav-btn" onclick="showLevelMap()" class="hidden px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold border border-white/15 btn-pop">
+          🗺️ Nivåkart
+        </button>
+        <button onclick="toggleSound()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 btn-pop" aria-label="Lyd av/på" title="Lyd av/på">
+          <span id="sound-icon" class="text-lg leading-none">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hovedinnhold -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+
+    <!-- ===================================================================== -->
+    <!-- SKJERM 1: STARTSKJERM                                                 -->
+    <!-- ===================================================================== -->
+    <section id="screen-start" class="bg-white text-slate-900 rounded-3xl p-6 sm:p-10 shadow-2xl border border-sky-100 max-w-2xl mx-auto w-full text-center animate-pop">
+      <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white text-4xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+        🇪🇺
+      </div>
+      <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase tracking-wider mb-2">
+        Samfunnsfag • Nivåspill
+      </span>
+      <h2 class="text-3xl sm:text-4xl font-display font-bold text-slate-900">Klar for 3 utfordringer?</h2>
+      <p class="text-slate-600 mt-2 text-sm sm:text-base max-w-lg mx-auto">
+        Start på bunnen og klatre til toppen av Europa! Du må låse opp og klare <strong>tre forskjellige spillbrett</strong> som blir vanskeligere for hvert steg.
+      </p>
+
+      <!-- Oversikt over de 3 nivåene -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 text-left">
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5">
+          <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-200 text-emerald-950 text-[11px] font-extrabold uppercase">Nivå 1 • Lett</span>
+          <div class="font-bold text-slate-900 text-base mt-1.5">🛂 Passkontrollen</div>
+          <p class="text-xs text-slate-600 mt-1">Sant eller usant? Stemple reisende som godkjent eller avvist!</p>
+        </div>
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5">
+          <span class="inline-block px-2 py-0.5 rounded-md bg-amber-200 text-amber-950 text-[11px] font-extrabold uppercase">Nivå 2 • Middels</span>
+          <div class="font-bold text-slate-900 text-base mt-1.5">🔤 Anagram-koden</div>
+          <p class="text-xs text-slate-600 mt-1">Stokk om bokstavene og stav riktige byer og land i Europa!</p>
+        </div>
+        <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3.5">
+          <span class="inline-block px-2 py-0.5 rounded-md bg-rose-200 text-rose-950 text-[11px] font-extrabold uppercase">Nivå 3 • Vanskelig</span>
+          <div class="font-bold text-slate-900 text-base mt-1.5">⚖️ Europa-duellen</div>
+          <p class="text-xs text-slate-600 mt-1">Flere eller færre innbyggere? Klarer du å slå eksperten?</p>
+        </div>
+      </div>
+
+      <div class="mt-6 max-w-md mx-auto text-left">
+        <label for="player-name-input" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Ditt fornavn (til diplomet)</label>
+        <input type="text" id="player-name-input" placeholder="Skriv navnet ditt her..." maxlength="28"
+          class="w-full bg-slate-50 border-2 border-slate-300 rounded-2xl px-4 py-3 text-slate-900 font-bold text-base focus:outline-none focus:border-indigo-600">
+      </div>
+
+      <button onclick="beginAdventure()" class="mt-6 w-full max-w-md py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-display font-bold text-xl shadow-lg btn-pop">
+        Start på Nivå 1 🚀
+      </button>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SKJERM 2: NIVÅKART (OVERSIKT OVER PROGRESJON)                         -->
+    <!-- ===================================================================== -->
+    <section id="screen-map" class="hidden space-y-6 animate-pop max-w-3xl mx-auto w-full">
+      <div class="bg-slate-900/90 border border-white/15 rounded-3xl p-6 text-center">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-extrabold uppercase tracking-wider mb-1">
+          Din klatrerute
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">Velg nivå på vei mot toppen</h2>
+        <p class="text-slate-300 text-sm mt-1">Du må klare minst <strong>5 av 8 riktige</strong> på et nivå for å låse opp neste!</p>
+      </div>
+
+      <div id="levels-list" class="space-y-4">
+        <!-- Rendres av JS -->
+      </div>
+
+      <div id="claim-diploma-box" class="hidden bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+        <div class="text-center sm:text-left">
+          <div class="text-xs font-extrabold uppercase tracking-wider">Alle 3 nivåer er fullført!</div>
+          <h3 class="text-2xl font-display font-bold">Du er nå en ekte Europa-mester! 🏆</h3>
+        </div>
+        <button onclick="showVictoryDiplom()" class="px-6 py-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 text-white font-bold text-base shadow-lg btn-pop shrink-0">
+          Åpne diplomet ditt 🎓
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SKJERM 3: AKTIVT SPILLBRETT (NIVÅ 1, 2 ELLER 3)                       -->
+    <!-- ===================================================================== -->
+    <section id="screen-game" class="hidden max-w-2xl mx-auto w-full animate-pop">
+      <div id="game-container" class="bg-white text-slate-900 rounded-3xl p-5 sm:p-8 shadow-2xl border border-slate-200">
+        <!-- Fylles dynamisk ut for Nivå 1, Nivå 2 eller Nivå 3 -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SKJERM 4: ENDELIG DIPLOM (TIL SHOWBIE)                                -->
+    <!-- ===================================================================== -->
+    <section id="screen-diploma" class="hidden bg-white text-slate-900 rounded-3xl p-6 sm:p-10 shadow-2xl border-8 border-double border-amber-400 max-w-2xl mx-auto w-full text-center animate-pop">
+      <div class="text-5xl sm:text-6xl mb-2">🏆🏔️</div>
+      <div class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-indigo-700">Samfunnsfag • 6. trinn</div>
+      <h2 class="text-3xl sm:text-4xl font-display font-bold text-slate-900 mt-1">EUROPA-MESTER</h2>
+      <p class="text-slate-600 text-sm sm:text-base mt-2">Dette diplomet tildeles</p>
+
+      <div id="diploma-name" class="text-2xl sm:text-4xl font-display font-bold text-indigo-700 my-2 py-2 px-6 border-b-2 border-dashed border-amber-400 inline-block">
+        Elevnavn
+      </div>
+
+      <p class="text-slate-700 text-sm sm:text-base max-w-md mx-auto mt-2">
+        for å ha klatret gjennom alle tre vanskelighetsgradene i Europa-utfordringen!
+      </p>
+
+      <div class="grid grid-cols-3 gap-3 mt-6 text-xs sm:text-sm">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+          <div class="text-xl">🛂</div>
+          <div class="font-bold text-slate-800 mt-1">Passkontrollen</div>
+          <div id="dip-l1" class="font-extrabold text-emerald-700">0/8 ⭐</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+          <div class="text-xl">🔤</div>
+          <div class="font-bold text-slate-800 mt-1">Anagram-koden</div>
+          <div id="dip-l2" class="font-extrabold text-amber-700">0/8 ⭐</div>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+          <div class="text-xl">⚖️</div>
+          <div class="font-bold text-slate-800 mt-1">Europa-duellen</div>
+          <div id="dip-l3" class="font-extrabold text-rose-700">0/8 ⭐</div>
+        </div>
+      </div>
+
+      <div class="mt-5 inline-block px-5 py-2 rounded-full bg-amber-400 text-slate-950 font-extrabold text-base">
+        Totalt: <span id="dip-total">0</span> / 24 ⭐
+      </div>
+
+      <div class="mt-6 bg-blue-50 border border-blue-200 rounded-2xl p-3.5 text-xs sm:text-sm text-blue-900 font-semibold">
+        📸 <strong>Tips til Showbie:</strong> Ta et skjermbilde av diplomet og last det opp i samfunnsfagmappen!
+      </div>
+
+      <div class="mt-6 flex flex-col sm:flex-row justify-center gap-3">
+        <button onclick="showLevelMap()" class="px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow btn-pop">
+          🗺️ Tilbake til nivåkartet
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. INLINE SVG-FLAGG
+    // =========================================================================
+    const FLAGS = {
+      no: `<svg viewBox="0 0 22 16" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="22" height="16" fill="#BA0C2F"/><path d="M6 0h4v16H6zM0 6h22v4H0z" fill="#fff"/><path d="M7 0h2v16H7zM0 7h22v2H0z" fill="#00205B"/></svg>`,
+      se: `<svg viewBox="0 0 16 10" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="10" fill="#006AA7"/><path d="M5 0h2v10H5zM0 4h16v2H0z" fill="#FECC02"/></svg>`,
+      dk: `<svg viewBox="0 0 37 28" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="37" height="28" fill="#C8102E"/><path d="M12 0h4v28h-4zM0 12h37v4H0z" fill="#fff"/></svg>`,
+      fi: `<svg viewBox="0 0 18 11" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="18" height="11" fill="#fff"/><path d="M5 0h3v11H5zM0 4h18v3H0z" fill="#003580"/></svg>`,
+      is: `<svg viewBox="0 0 25 18" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="25" height="18" fill="#02529C"/><path d="M7 0h4v18H7zM0 7h25v4H0z" fill="#fff"/><path d="M8 0h2v18H8zM0 8h25v2H0z" fill="#DC1E35"/></svg>`,
+      gb: `<svg viewBox="0 0 60 30" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><clipPath id="gb-c"><path d="M0,0 v30 h60 v-30 z"/></clipPath><g clip-path="url(#gb-c)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="2"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>`,
+      de: `<svg viewBox="0 0 5 3" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="5" height="3" fill="#FFCE00"/><rect width="5" height="2" fill="#DD0000"/><rect width="5" height="1" fill="#000"/></svg>`,
+      fr: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#ED2939"/><rect width="2" height="2" fill="#fff"/><rect width="1" height="2" fill="#002395"/></svg>`,
+      es: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#AA151B"/><rect y="0.5" width="3" height="1" fill="#F1BF00"/><rect x="0.72" y="0.78" width="0.26" height="0.44" rx="0.04" fill="#AA151B" stroke="#78350f" stroke-width="0.03"/><circle cx="0.85" cy="1" r="0.06" fill="#F1BF00"/></svg>`,
+      it: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#CE2B37"/><rect width="2" height="2" fill="#fff"/><rect width="1" height="2" fill="#009246"/></svg>`,
+      gr: `<svg viewBox="0 0 27 18" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="27" height="18" fill="#0D5EAF"/><path d="M0 2h27v2H0zm0 4h27v2H0zm0 4h27v2H0zm0 4h27v2H0z" fill="#fff"/><rect width="10" height="10" fill="#0D5EAF"/><path d="M4 0h2v10H4zM0 4h10v2H0z" fill="#fff"/></svg>`,
+      nl: `<svg viewBox="0 0 9 6" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="9" height="6" fill="#21468B"/><rect width="9" height="4" fill="#fff"/><rect width="9" height="2" fill="#AE1C28"/></svg>`,
+      pl: `<svg viewBox="0 0 8 5" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="8" height="5" fill="#DC143C"/><rect width="8" height="2.5" fill="#fff"/></svg>`,
+      at: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#ED2939"/><rect y="0.667" width="3" height="0.667" fill="#fff"/></svg>`,
+      pt: `<svg viewBox="0 0 30 20" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="3.6" fill="#FFCC00"/><rect x="10.6" y="8.4" width="2.8" height="3.2" rx="0.8" fill="#fff" stroke="#FF0000" stroke-width="0.5"/></svg>`,
+      ro: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#CE1126"/><rect width="2" height="2" fill="#FCD116"/><rect width="1" height="2" fill="#002B7F"/></svg>`
+    };
+
+    // =========================================================================
+    // 2. DATA FOR DE 3 NIVÅENE (8 OPPGAVER PÅ HVERT NIVÅ)
+    // =========================================================================
+
+    // NIVÅ 1: PASSKONTROLLEN (SANT ELLER USANT)
+    const LEVEL1_CARDS = [
+      {
+        countryId: 'it',
+        traveler: 'Marco fra Roma',
+        statement: '«Jeg kommer fra Italia, landet som ser ut som en støvel og der hovedstaden heter Roma!»',
+        isTrue: true,
+        feedback: 'Riktig! Italia ligger i Sør-Europa, ligner på en støvel og har Roma som hovedstad.'
+      },
+      {
+        countryId: 'se',
+        traveler: 'Astrid fra Stockholm',
+        statement: '«Jeg fløy direkte fra hovedstaden i Sverige, som heter Helsinki!»',
+        isTrue: false,
+        feedback: 'Avvist! Hovedstaden i Sverige heter Stockholm (Helsinki/Helsingfors er hovedstaden i Finland).'
+      },
+      {
+        countryId: 'gb',
+        traveler: 'Oliver fra London',
+        statement: '«Hos oss i Storbritannia må alle biler kjøre på venstre side av veien!»',
+        isTrue: true,
+        feedback: 'Godkjent! I Storbritannia er det venstrekjøring og rattet sitter på høyre side.'
+      },
+      {
+        countryId: 'nl',
+        traveler: 'Sanne fra Amsterdam',
+        statement: '«Jeg bor i Nederland – et land med veldig høye fjelltopper på over 4000 meter!»',
+        isTrue: false,
+        feedback: 'Avvist! Nederland er paddeflatt, og omtrent en tredjedel ligger faktisk under havoverflaten.'
+      },
+      {
+        countryId: 'fr',
+        traveler: 'Lucas fra Paris',
+        statement: '«Jeg kommer fra Frankrike, der man sier “Bonjour” for god dag og Eiffeltårnet står i Paris.»',
+        isTrue: true,
+        feedback: 'Godkjent! Både hilsenen «Bonjour» og Eiffeltårnet i Paris stemmer helt.'
+      },
+      {
+        countryId: 'at',
+        traveler: 'Lukas fra Wien',
+        statement: '«Jeg tok båt rett fra stranda i hjemlandet mitt Østerrike og ut i Middelhavet!»',
+        isTrue: false,
+        feedback: 'Avvist! Østerrike har ingen kystlinje mot havet i det hele tatt.'
+      },
+      {
+        countryId: 'is',
+        traveler: 'Freja fra Reykjavik',
+        statement: '«På Island der jeg bor finnes det varme kilder, vulkaner – og ikke en eneste mygg!»',
+        isTrue: true,
+        feedback: 'Godkjent! Island har aktiv vulkanisme, varme kilder og et klima uten mygg.'
+      },
+      {
+        countryId: 'es',
+        traveler: 'Sofia fra Madrid',
+        statement: '«Jeg kommer fra Spania, som ligger helt nord i Skandinavia ved siden av Finland!»',
+        isTrue: false,
+        feedback: 'Avvist! Spania ligger helt sørvest i Europa på Den iberiske halvøy.'
+      }
+    ];
+
+    // NIVÅ 2: ANAGRAM-KODEN (STOKK OM BOKSTAVENE)
+    const LEVEL2_ANAGRAMS = [
+      {
+        countryId: 'it',
+        word: 'ROMA',
+        scrambled: 'AMOR',
+        category: 'Hovedstad',
+        hint: 'Hovedstaden i Italia (og ordet for kjærlighet på latin baklengs!).',
+        fact: 'AMOR baklengs blir ROMA – Italias eldgamle hovedstad!'
+      },
+      {
+        countryId: 'no',
+        word: 'OSLO',
+        scrambled: 'SOLO',
+        category: 'Hovedstad',
+        hint: 'Norges hovedstad – bokstavene kan også stave en kjent norsk gul brus!',
+        fact: 'SOLO stokket om blir OSLO!'
+      },
+      {
+        countryId: 'fr',
+        word: 'PARIS',
+        scrambled: 'PRISA',
+        category: 'Hovedstad',
+        hint: 'Frankrikes hovedstad, kjent for Eiffeltårnet og kunstmuseet Louvre.',
+        fact: 'PRISA blir til PARIS!'
+      },
+      {
+        countryId: 'de',
+        word: 'BERLIN',
+        scrambled: 'BRILEN',
+        category: 'Hovedstad',
+        hint: 'Hovedstaden i Tyskland, som var delt av en mur frem til 1989.',
+        fact: 'BRILEN blir til BERLIN!'
+      },
+      {
+        countryId: 'es',
+        word: 'SPANIA',
+        scrambled: 'PAINAS',
+        category: 'Land',
+        hint: 'Varmt land i Sør-Europa der man spiser paella og danser flamenco.',
+        fact: 'PAINAS blir til SPANIA!'
+      },
+      {
+        countryId: 'gr',
+        word: 'ATHEN',
+        scrambled: 'HENTA',
+        category: 'Hovedstad',
+        hint: 'Hovedstaden i Hellas, der klippen Akropolis ligger.',
+        fact: 'HENTA blir til ATHEN!'
+      },
+      {
+        countryId: 'pl',
+        word: 'POLEN',
+        scrambled: 'LOPEN',
+        category: 'Land',
+        hint: 'Stort land i Sentral-Europa med hovedstaden Warszawa og retten pierogi.',
+        fact: 'LOPEN blir til POLEN!'
+      },
+      {
+        countryId: 'pt',
+        word: 'LISBOA',
+        scrambled: 'BOILAS',
+        category: 'Hovedstad',
+        hint: 'Hovedstaden i Portugal helt ute ved Atlanterhavet.',
+        fact: 'BOILAS blir til LISBOA!'
+      }
+    ];
+
+    // NIVÅ 3: EUROPA-DUELLEN (FLERE ELLER FÆRRE INNBYGGERE / AREAL?)
+    const LEVEL3_COUNTRIES = [
+      { id: 'is', name: 'Island', capital: 'Reykjavik', pop: 0.39, area: 103000 },
+      { id: 'no', name: 'Norge', capital: 'Oslo', pop: 5.55, area: 385207 },
+      { id: 'dk', name: 'Danmark', capital: 'København', pop: 5.96, area: 42952 },
+      { id: 'at', name: 'Østerrike', capital: 'Wien', pop: 9.13, area: 83879 },
+      { id: 'se', name: 'Sverige', capital: 'Stockholm', pop: 10.55, area: 450295 },
+      { id: 'nl', name: 'Nederland', capital: 'Amsterdam', pop: 17.88, area: 41543 },
+      { id: 'ro', name: 'Romania', capital: 'București', pop: 19.05, area: 238397 },
+      { id: 'pl', name: 'Polen', capital: 'Warszawa', pop: 36.75, area: 312696 },
+      { id: 'es', name: 'Spania', capital: 'Madrid', pop: 48.35, area: 505990 },
+      { id: 'it', name: 'Italia', capital: 'Roma', pop: 58.85, area: 301340 },
+      { id: 'gb', name: 'Storbritannia', capital: 'London', pop: 67.70, area: 242495 },
+      { id: 'fr', name: 'Frankrike', capital: 'Paris', pop: 68.17, area: 551695 },
+      { id: 'de', name: 'Tyskland', capital: 'Berlin', pop: 84.40, area: 357588 }
+    ];
+
+    const LEVEL3_ROUNDS = [
+      { baseId: 'no', challengerId: 'se', metric: 'pop' },
+      { baseId: 'se', challengerId: 'dk', metric: 'area' },
+      { baseId: 'dk', challengerId: 'nl', metric: 'pop' },
+      { baseId: 'nl', challengerId: 'es', metric: 'area' },
+      { baseId: 'es', challengerId: 'de', metric: 'pop' },
+      { baseId: 'de', challengerId: 'fr', metric: 'area' },
+      { baseId: 'fr', challengerId: 'is', metric: 'pop' },
+      { baseId: 'is', challengerId: 'ro', metric: 'area' }
+    ];
+
+    // =========================================================================
+    // 3. LYDEFFEKTER
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'tap') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          osc.frequency.setValueAtTime(783.99, now + 0.18);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === 'levelup') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.1);
+            g.gain.setValueAtTime(0.16, now + i * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.42);
+            o.start(now + i * 0.1);
+            o.stop(now + i * 0.1 + 0.42);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    // =========================================================================
+    // 4. PROGRESJON & TILSTAND
+    // =========================================================================
+    let playerName = 'Europa-utforsker';
+    let bestScores = { 1: 0, 2: 0, 3: 0 };
+    let unlockedLevel = 1; // 1, 2 eller 3
+    let activeLevel = 1;
+    let stepIndex = 0;
+    let currentRoundScore = 0;
+    let stepAnswered = false;
+
+    // Anagram-tilstand for Nivå 2
+    let anagramTiles = [];
+    let anagramSlots = [];
+    let anagramHintUsed = false;
+
+    function formatNumber(num) {
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function formatPop(popMill) {
+      if (popMill < 1) return Math.round(popMill * 1000) + ' 000';
+      return popMill.toFixed(2).replace('.', ',') + ' mill.';
+    }
+
+    function getTotalBestScore() {
+      return bestScores[1] + bestScores[2] + bestScores[3];
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('header-total-score').textContent = getTotalBestScore();
+    }
+
+    function hideAllScreens() {
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('screen-map').classList.add('hidden');
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-diploma').classList.add('hidden');
+    }
+
+    function beginAdventure() {
+      const val = document.getElementById('player-name-input').value.trim();
+      playerName = val || 'Europa-utforsker';
+      document.getElementById('header-stats').classList.remove('hidden');
+      document.getElementById('map-nav-btn').classList.remove('hidden');
+      updateHeaderStats();
+      startLevel(1);
+    }
+
+    function showLevelMap() {
+      hideAllScreens();
+      updateHeaderStats();
+      document.getElementById('screen-map').classList.remove('hidden');
+
+      const levelsMeta = [
+        {
+          num: 1,
+          title: 'Nivå 1: Passkontrollen',
+          diff: 'LETT',
+          diffColor: 'bg-emerald-400 text-slate-950',
+          icon: '🛂',
+          desc: 'Vurder om påstandene fra reisende i Europa er sanne eller usanne.'
+        },
+        {
+          num: 2,
+          title: 'Nivå 2: Anagram-koden',
+          diff: 'MIDDELS',
+          diffColor: 'bg-amber-400 text-slate-950',
+          icon: '🔤',
+          desc: 'Trykk på bokstavbrikkene i riktig rekkefølge for å løse ordgåten.'
+        },
+        {
+          num: 3,
+          title: 'Nivå 3: Europa-duellen',
+          diff: 'VANSKELIG',
+          diffColor: 'bg-rose-500 text-white',
+          icon: '⚖️',
+          desc: 'Avgjør om neste land har flere eller færre innbyggere og større eller mindre areal.'
+        }
+      ];
+
+      const listEl = document.getElementById('levels-list');
+      listEl.innerHTML = levelsMeta.map(lvl => {
+        const isUnlocked = lvl.num <= unlockedLevel;
+        const best = bestScores[lvl.num];
+        const isPassed = best >= 5;
+
+        return `
+          <div class="rounded-3xl p-5 border-2 ${isUnlocked ? 'bg-slate-900/95 border-white/20' : 'bg-slate-900/40 border-white/5 opacity-60'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <div class="w-14 h-14 rounded-2xl ${isUnlocked ? 'bg-white/10' : 'bg-slate-800'} text-3xl flex items-center justify-center shrink-0">
+                ${isUnlocked ? lvl.icon : '🔒'}
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md ${lvl.diffColor} text-[11px] font-extrabold uppercase tracking-wider">${lvl.diff}</span>
+                  ${isPassed ? '<span class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">✓ Bestått</span>' : ''}
+                  <span class="text-xs font-bold text-amber-300">Rekord: ${best} / 8 ⭐</span>
+                </div>
+                <h3 class="text-xl font-display font-bold text-white mt-1">${lvl.title}</h3>
+                <p class="text-xs sm:text-sm text-slate-300 mt-0.5">${lvl.desc}</p>
+              </div>
+            </div>
+
+            <button onclick="startLevel(${lvl.num})" ${isUnlocked ? '' : 'disabled'}
+              class="px-5 py-3 rounded-2xl ${isUnlocked ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg btn-pop' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} font-bold text-sm shrink-0">
+              ${isUnlocked ? (best > 0 ? 'Spill igjen ➔' : 'Start nivå ➔') : 'Låst 🔒'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const allPassed = bestScores[1] >= 5 && bestScores[2] >= 5 && bestScores[3] >= 5;
+      const diplomaBanner = document.getElementById('claim-diploma-box');
+      if (allPassed) {
+        diplomaBanner.classList.remove('hidden');
+      } else {
+        diplomaBanner.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 5. START ET NIVÅ
+    // =========================================================================
+    function startLevel(lvlNum) {
+      activeLevel = lvlNum;
+      stepIndex = 0;
+      currentRoundScore = 0;
+      stepAnswered = false;
+
+      hideAllScreens();
+      document.getElementById('screen-game').classList.remove('hidden');
+      renderCurrentStep();
+    }
+
+    function renderStepHeader(title, badgeText, badgeClass) {
+      const pct = Math.round((stepIndex / 8) * 100);
+      return `
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="px-3 py-1 rounded-full ${badgeClass} text-xs font-extrabold uppercase tracking-wider">
+            ${badgeText}
+          </span>
+          <div class="text-xs sm:text-sm font-extrabold text-slate-500">
+            Oppgave ${stepIndex + 1} av 8 • <span class="text-amber-600">⭐ ${currentRoundScore}</span>
+          </div>
+        </div>
+        <h3 class="text-xl sm:text-2xl font-display font-bold text-slate-900 mb-3">${title}</h3>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+          <div class="h-full bg-indigo-600 transition-all duration-300" style="width: ${pct}%"></div>
+        </div>
+      `;
+    }
+
+    function renderCurrentStep() {
+      if (stepIndex >= 8) {
+        renderLevelComplete();
+        return;
+      }
+
+      stepAnswered = false;
+      const box = document.getElementById('game-container');
+
+      // -----------------------------------------------------------------------
+      // NIVÅ 1: PASSKONTROLLEN (SANT / USANT)
+      // -----------------------------------------------------------------------
+      if (activeLevel === 1) {
+        const item = LEVEL1_CARDS[stepIndex];
+        box.innerHTML = `
+          ${renderStepHeader('Passkontrollen: Sant eller usant?', 'Nivå 1 • Lett', 'bg-emerald-100 text-emerald-900')}
+
+          <div class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center gap-3.5 border-b border-slate-200 pb-3.5">
+              <div class="w-14 h-10 rounded-lg overflow-hidden flag-shadow shrink-0">${FLAGS[item.countryId]}</div>
+              <div>
+                <div class="text-xs font-bold uppercase text-slate-400">Reisende ved skranken</div>
+                <div class="text-lg font-bold text-slate-900">${item.traveler}</div>
+              </div>
+            </div>
+
+            <p class="text-base sm:text-xl font-semibold text-slate-800 leading-relaxed">
+              ${item.statement}
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3.5 mt-6">
+            <button onclick="answerLevel1(true)" id="l1-btn-true"
+              class="l1-btn py-4 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-lg shadow-md btn-pop flex items-center justify-center gap-2">
+              <span>✅</span> GODKJENT (Sant)
+            </button>
+            <button onclick="answerLevel1(false)" id="l1-btn-false"
+              class="l1-btn py-4 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-display font-bold text-lg shadow-md btn-pop flex items-center justify-center gap-2">
+              <span>❌</span> AVVIST (Usant)
+            </button>
+          </div>
+
+          <div id="step-feedback" class="hidden mt-5"></div>
+        `;
+      }
+
+      // -----------------------------------------------------------------------
+      // NIVÅ 2: ANAGRAM-KODEN (BOKSTAVBRIKKER)
+      // -----------------------------------------------------------------------
+      else if (activeLevel === 2) {
+        const item = LEVEL2_ANAGRAMS[stepIndex];
+        anagramHintUsed = false;
+        anagramTiles = item.scrambled.split('').map((ch, idx) => ({ id: idx, char: ch, used: false }));
+        anagramSlots = new Array(item.word.length).fill(null);
+
+        box.innerHTML = `
+          ${renderStepHeader('Anagram-koden: Stokk om bokstavene!', 'Nivå 2 • Middels', 'bg-amber-100 text-amber-900')}
+
+          <div class="bg-amber-50/80 border-2 border-amber-200 rounded-3xl p-5 text-center space-y-3">
+            <div class="flex items-center justify-center gap-2">
+              <div class="w-10 h-7 rounded overflow-hidden flag-shadow">${FLAGS[item.countryId]}</div>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950 text-xs font-extrabold uppercase">${item.category} (${item.word.length} bokstaver)</span>
+            </div>
+            <p class="text-sm sm:text-base font-semibold text-slate-800 max-w-lg mx-auto">
+              Ledetråd: ${item.hint}
+            </p>
+          </div>
+
+          <!-- Svar-ruter -->
+          <div class="mt-6">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 text-center mb-2">Trykk på en bokstav i svaret for å ta den bort</div>
+            <div id="anagram-slots" class="flex flex-wrap justify-center gap-2 min-h-[58px]"></div>
+          </div>
+
+          <!-- Stokket bokstav-pool -->
+          <div class="mt-5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 text-center mb-2">Tilgjengelige bokstaver</div>
+            <div id="anagram-pool" class="flex flex-wrap justify-center gap-2.5"></div>
+          </div>
+
+          <!-- Hjelpeknapper -->
+          <div class="mt-6 flex flex-wrap justify-center gap-2.5">
+            <button onclick="clearAnagramSlots()" id="ana-clear-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm btn-pop">
+              ↺ Tøm ruter
+            </button>
+            <button onclick="useAnagramHint()" id="ana-hint-btn" class="px-4 py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-xs sm:text-sm btn-pop">
+              💡 Få første bokstav
+            </button>
+          </div>
+
+          <div id="step-feedback" class="hidden mt-5"></div>
+        `;
+        renderAnagramBoard();
+      }
+
+      // -----------------------------------------------------------------------
+      // NIVÅ 3: EUROPA-DUELLEN (FLERE ELLER FÆRRE?)
+      // -----------------------------------------------------------------------
+      else if (activeLevel === 3) {
+        const round = LEVEL3_ROUNDS[stepIndex];
+        const baseC = LEVEL3_COUNTRIES.find(c => c.id === round.baseId);
+        const chalC = LEVEL3_COUNTRIES.find(c => c.id === round.challengerId);
+        const isPop = round.metric === 'pop';
+
+        const baseStatText = isPop
+          ? `👥 ${formatPop(baseC.pop)} innbyggere`
+          : `🗺️ ${formatNumber(baseC.area)} km²`;
+
+        const questionText = isPop
+          ? `Har <strong>${chalC.name}</strong> FLERE eller FÆRRE innbyggere enn ${baseC.name}?`
+          : `Har <strong>${chalC.name}</strong> STØRRE eller MINDRE areal enn ${baseC.name}?`;
+
+        box.innerHTML = `
+          ${renderStepHeader('Europa-duellen: Høyere eller lavere?', 'Nivå 3 • Vanskelig', 'bg-rose-100 text-rose-900')}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+            <!-- Kjente land (Venstre) -->
+            <div class="bg-slate-100 border-2 border-slate-300 rounded-2xl p-4 text-center flex flex-col items-center justify-between">
+              <div class="text-[11px] font-extrabold uppercase text-slate-500 mb-2">Sammenlign med</div>
+              <div class="w-20 h-14 rounded-lg overflow-hidden flag-shadow mb-2">${FLAGS[baseC.id]}</div>
+              <div class="text-xl font-display font-bold text-slate-900">${baseC.name}</div>
+              <div class="mt-2 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-sm font-extrabold text-indigo-900 w-full">
+                ${baseStatText}
+              </div>
+            </div>
+
+            <!-- Utfordrer-land (Høyre) -->
+            <div id="l3-challenger-card" class="bg-indigo-50/70 border-2 border-indigo-300 rounded-2xl p-4 text-center flex flex-col items-center justify-between">
+              <div class="text-[11px] font-extrabold uppercase text-indigo-700 mb-2">Utfordrer</div>
+              <div class="w-20 h-14 rounded-lg overflow-hidden flag-shadow mb-2">${FLAGS[chalC.id]}</div>
+              <div class="text-xl font-display font-bold text-slate-900">${chalC.name}</div>
+              <div id="l3-chal-stat" class="mt-2 px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-sm font-extrabold w-full">
+                ???
+              </div>
+            </div>
+          </div>
+
+          <p class="text-center text-base sm:text-lg font-semibold text-slate-800 mt-5">
+            ${questionText}
+          </p>
+
+          <div class="grid grid-cols-2 gap-3.5 mt-4">
+            <button onclick="answerLevel3('higher')" class="l3-btn py-4 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-lg shadow-md btn-pop">
+              ⬆️ ${isPop ? 'FLERE' : 'STØRRE'}
+            </button>
+            <button onclick="answerLevel3('lower')" class="l3-btn py-4 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-display font-bold text-lg shadow-md btn-pop">
+              ⬇️ ${isPop ? 'FÆRRE' : 'MINDRE'}
+            </button>
+          </div>
+
+          <div id="step-feedback" class="hidden mt-5"></div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 6. SVAR-HÅNDTERING FOR NIVÅ 1, 2 OG 3
+    // =========================================================================
+    function showStepFeedback(isCorrect, text) {
+      const fb = document.getElementById('step-feedback');
+      fb.classList.remove('hidden');
+      const isLast = stepIndex + 1 >= 8;
+
+      fb.innerHTML = `
+        <div class="p-4 rounded-2xl border-2 ${isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'} animate-pop">
+          <div class="font-extrabold text-base">
+            ${isCorrect ? '🎉 Riktig! +1 stjerne ⭐' : '❌ Ikke helt riktig!'}
+          </div>
+          <p class="text-sm mt-1 leading-relaxed">${text}</p>
+          <button onclick="nextStep()" class="mt-3.5 w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base shadow btn-pop">
+            ${isLast ? 'Se nivåresultat 🏆' : 'Neste oppgave ➔'}
+          </button>
+        </div>
+      `;
+    }
+
+    function nextStep() {
+      stepIndex++;
+      renderCurrentStep();
+    }
+
+    // --- Nivå 1 logikk ---
+    function answerLevel1(userChoice) {
+      if (stepAnswered) return;
+      stepAnswered = true;
+      document.querySelectorAll('.l1-btn').forEach(b => b.disabled = true);
+
+      const item = LEVEL1_CARDS[stepIndex];
+      const isCorrect = userChoice === item.isTrue;
+      if (isCorrect) {
+        currentRoundScore++;
+        playTone('correct');
+      } else {
+        playTone('wrong');
+      }
+      showStepFeedback(isCorrect, item.feedback);
+    }
+
+    // --- Nivå 2 logikk (Anagrammer) ---
+    function renderAnagramBoard() {
+      const slotsEl = document.getElementById('anagram-slots');
+      const poolEl = document.getElementById('anagram-pool');
+
+      slotsEl.innerHTML = anagramSlots.map((tile, idx) => {
+        if (tile) {
+          return `
+            <button onclick="removeAnagramLetter(${idx})" ${stepAnswered ? 'disabled' : ''}
+              class="w-12 h-13 sm:w-14 sm:h-14 rounded-2xl bg-indigo-600 text-white font-display font-bold text-2xl shadow-md btn-pop flex items-center justify-center">
+              ${tile.char}
+            </button>
+          `;
+        }
+        return `
+          <div class="w-12 h-13 sm:w-14 sm:h-14 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center text-slate-300 font-bold text-xl">
+            _
+          </div>
+        `;
+      }).join('');
+
+      poolEl.innerHTML = anagramTiles.map(tile => `
+        <button onclick="pickAnagramLetter(${tile.id})" ${tile.used || stepAnswered ? 'disabled' : ''}
+          class="w-12 h-13 sm:w-14 sm:h-14 rounded-2xl font-display font-bold text-2xl transition btn-pop flex items-center justify-center ${
+            tile.used
+              ? 'bg-slate-100 text-slate-300 border border-slate-200 cursor-default'
+              : 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-md border-2 border-amber-500'
+          }">
+          ${tile.char}
+        </button>
+      `).join('');
+    }
+
+    function pickAnagramLetter(tileId) {
+      if (stepAnswered) return;
+      const tile = anagramTiles.find(t => t.id === tileId);
+      if (!tile || tile.used) return;
+
+      const emptyIdx = anagramSlots.findIndex(s => s === null);
+      if (emptyIdx === -1) return;
+
+      tile.used = true;
+      anagramSlots[emptyIdx] = tile;
+      playTone('tap');
+      renderAnagramBoard();
+
+      // Sjekk automatisk når alle rutene er fylt
+      if (!anagramSlots.includes(null)) {
+        checkAnagramAnswer();
+      }
+    }
+
+    function removeAnagramLetter(slotIdx) {
+      if (stepAnswered) return;
+      const tile = anagramSlots[slotIdx];
+      if (!tile) return;
+
+      tile.used = false;
+      anagramSlots[slotIdx] = null;
+      playTone('tap');
+      renderAnagramBoard();
+    }
+
+    function clearAnagramSlots() {
+      if (stepAnswered) return;
+      anagramTiles.forEach(t => t.used = false);
+      anagramSlots.fill(null);
+      playTone('tap');
+      renderAnagramBoard();
+    }
+
+    function useAnagramHint() {
+      if (stepAnswered || anagramHintUsed) return;
+      anagramHintUsed = true;
+      const item = LEVEL2_ANAGRAMS[stepIndex];
+      const firstChar = item.word[0];
+
+      // Nullstill og plasser første bokstav riktig
+      anagramTiles.forEach(t => t.used = false);
+      anagramSlots.fill(null);
+      const matchingTile = anagramTiles.find(t => t.char === firstChar);
+      if (matchingTile) {
+        matchingTile.used = true;
+        anagramSlots[0] = matchingTile;
+      }
+      document.getElementById('ana-hint-btn').disabled = true;
+      document.getElementById('ana-hint-btn').classList.add('opacity-50');
+      playTone('tap');
+      renderAnagramBoard();
+    }
+
+    function checkAnagramAnswer() {
+      const item = LEVEL2_ANAGRAMS[stepIndex];
+      const guess = anagramSlots.map(s => s.char).join('');
+
+      if (guess === item.word) {
+        stepAnswered = true;
+        currentRoundScore++;
+        playTone('correct');
+        document.getElementById('ana-clear-btn').disabled = true;
+        document.getElementById('ana-hint-btn').disabled = true;
+        renderAnagramBoard();
+        showStepFeedback(true, item.fact);
+      } else {
+        playTone('wrong');
+        const slotsEl = document.getElementById('anagram-slots');
+        slotsEl.classList.add('animate-shake');
+        setTimeout(() => {
+          slotsEl.classList.remove('animate-shake');
+          clearAnagramSlots();
+        }, 450);
+      }
+    }
+
+    // --- Nivå 3 logikk (Europa-duellen) ---
+    function answerLevel3(choice) {
+      if (stepAnswered) return;
+      stepAnswered = true;
+      document.querySelectorAll('.l3-btn').forEach(b => b.disabled = true);
+
+      const round = LEVEL3_ROUNDS[stepIndex];
+      const baseC = LEVEL3_COUNTRIES.find(c => c.id === round.baseId);
+      const chalC = LEVEL3_COUNTRIES.find(c => c.id === round.challengerId);
+      const isPop = round.metric === 'pop';
+
+      const actualHigher = isPop ? (chalC.pop > baseC.pop) : (chalC.area > baseC.area);
+      const isCorrect = (choice === 'higher' && actualHigher) || (choice === 'lower' && !actualHigher);
+
+      const statBox = document.getElementById('l3-chal-stat');
+      statBox.textContent = isPop
+        ? `👥 ${formatPop(chalC.pop)} innbyggere`
+        : `🗺️ ${formatNumber(chalC.area)} km²`;
+
+      if (isCorrect) {
+        currentRoundScore++;
+        playTone('correct');
+        statBox.className = 'mt-2 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-sm font-extrabold w-full';
+      } else {
+        playTone('wrong');
+        statBox.className = 'mt-2 px-3 py-1.5 rounded-xl bg-rose-600 text-white text-sm font-extrabold w-full';
+      }
+
+      const exp = isPop
+        ? `${chalC.name} har ${formatPop(chalC.pop)} innbyggere, mens ${baseC.name} har ${formatPop(baseC.pop)}.`
+        : `${chalC.name} er ${formatNumber(chalC.area)} km², mens ${baseC.name} er ${formatNumber(baseC.area)} km².`;
+
+      showStepFeedback(isCorrect, exp);
+    }
+
+    // =========================================================================
+    // 7. FULLFØRT NIVÅ & OPPLÅSING AV NESTE BRETT
+    // =========================================================================
+    function renderLevelComplete() {
+      const passed = currentRoundScore >= 5;
+      if (currentRoundScore > bestScores[activeLevel]) {
+        bestScores[activeLevel] = currentRoundScore;
+      }
+      if (passed && activeLevel === unlockedLevel && unlockedLevel < 3) {
+        unlockedLevel++;
+      }
+      updateHeaderStats();
+
+      if (passed) playTone('levelup');
+      else playTone('wrong');
+
+      const box = document.getElementById('game-container');
+      const hasNextLevel = passed && activeLevel < 3;
+      const allThreeCleared = bestScores[1] >= 5 && bestScores[2] >= 5 && bestScores[3] >= 5;
+
+      box.innerHTML = `
+        <div class="text-center py-3 space-y-4 animate-pop">
+          <div class="text-6xl">${passed ? '🎉🏆' : '💪🔄'}</div>
+          <h3 class="text-2xl sm:text-3xl font-display font-bold text-slate-900">
+            ${passed ? `Nivå ${activeLevel} er bestått!` : `Nesten! Du trenger minst 5 av 8 ⭐`}
+          </h3>
+          <div class="inline-block bg-amber-50 border-2 border-amber-300 rounded-2xl px-8 py-4">
+            <div class="text-xs font-extrabold uppercase text-amber-800">Din poengsum på Nivå ${activeLevel}</div>
+            <div class="text-4xl font-display font-bold text-slate-900 mt-1">${currentRoundScore} av 8 ⭐</div>
+          </div>
+          <p class="text-slate-600 text-sm sm:text-base max-w-md mx-auto">
+            ${hasNextLevel
+              ? `Du har nå låst opp <strong>Nivå ${activeLevel + 1}</strong> med høyere vanskelighetsgrad!`
+              : (allThreeCleared
+                  ? 'Utrolig bra! Du har nå klart alle de tre nivåene fra lett til vanskelig!'
+                  : 'Prøv runden på nytt for å samle minst 5 stjerner og låse opp neste nivå!')}
+          </p>
+
+          <div class="flex flex-col sm:flex-row justify-center gap-3 pt-3">
+            ${hasNextLevel ? `
+              <button onclick="startLevel(${activeLevel + 1})" class="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg btn-pop">
+                Gå videre til Nivå ${activeLevel + 1} ➔
+              </button>
+            ` : ''}
+            ${allThreeCleared ? `
+              <button onclick="showVictoryDiplom()" class="px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-base shadow-lg btn-pop">
+                🎓 Se ferdig Europa-diplom
+              </button>
+            ` : ''}
+            <button onclick="startLevel(${activeLevel})" class="px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow btn-pop">
+              🔄 Spill Nivå ${activeLevel} igjen
+            </button>
+            <button onclick="showLevelMap()" class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-base btn-pop">
+              🗺️ Nivåkart
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function showVictoryDiplom() {
+      hideAllScreens();
+      playTone('levelup');
+      document.getElementById('screen-diploma').classList.remove('hidden');
+
+      document.getElementById('diploma-name').textContent = playerName;
+      document.getElementById('dip-l1').textContent = `${bestScores[1]}/8 ⭐`;
+      document.getElementById('dip-l2').textContent = `${bestScores[2]}/8 ⭐`;
+      document.getElementById('dip-l3').textContent = `${bestScores[3]}/8 ⭐`;
+      document.getElementById('dip-total').textContent = getTotalBestScore();
+    }
+  </script>
+</body>
+</html>

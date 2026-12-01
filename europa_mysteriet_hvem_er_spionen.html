@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Europa-mysteriet: Hvem er spionen? – 6. trinn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b1120;
+      background-image:
+        radial-gradient(circle at 80% 15%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(245, 158, 11, 0.12) 0%, transparent 45%);
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    .flag-shadow {
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+    .suspect-card {
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, filter 0.25s ease, border-color 0.2s ease;
+    }
+    .suspect-card:hover:not(.eliminated) {
+      transform: translateY(-3px);
+    }
+    .suspect-card:active:not(.eliminated) {
+      transform: scale(0.97);
+    }
+    .suspect-card.eliminated {
+      opacity: 0.36;
+      filter: grayscale(85%);
+      transform: scale(0.96);
+    }
+    .btn-pop {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-pop:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .btn-pop:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toppbar -->
+  <header class="bg-slate-900/90 backdrop-blur-md border-b border-white/10 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-500 text-slate-950 flex items-center justify-center shadow-lg text-2xl">
+          🕵️‍♀️
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white leading-none">Europa-mysteriet</h1>
+          <p class="text-xs text-amber-300 font-medium mt-0.5">Detektivspill • Samfunnsfag 6. trinn</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="header-score-box" class="hidden bg-amber-400/15 border border-amber-400/30 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-amber-300">
+          Oppdrag: <span id="header-case-num">1/5</span> • <span id="header-points">0</span> p
+        </div>
+        <button id="restart-header-btn" onclick="resetToStart()" class="hidden px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold border border-white/15 btn-pop">
+          🏠 Startside
+        </button>
+        <button onclick="toggleSound()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 btn-pop" aria-label="Lyd av/på" title="Lyd av/på">
+          <span id="sound-icon" class="text-lg leading-none">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hovedinnhold -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 sm:py-7 flex flex-col justify-center">
+
+    <!-- ===================================================================== -->
+    <!-- SKJERM 1: STARTSKJERM                                                 -->
+    <!-- ===================================================================== -->
+    <section id="screen-intro" class="bg-slate-900/90 border border-white/15 rounded-3xl p-6 sm:p-10 shadow-2xl max-w-2xl mx-auto w-full text-center animate-pop">
+      <div class="w-20 h-20 rounded-3xl bg-amber-400/20 border-2 border-amber-400/50 text-5xl flex items-center justify-center mx-auto mb-4">
+        🔍
+      </div>
+      <span class="inline-block px-3.5 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-extrabold uppercase tracking-wider mb-2">
+        5 hemmelige oppdrag
+      </span>
+      <h2 class="text-3xl sm:text-4xl font-display font-bold text-white">Hvem er den hemmelige agenten?</h2>
+      <p class="text-slate-300 mt-3 text-sm sm:text-base leading-relaxed max-w-lg mx-auto">
+        En mesterspion gjemmer seg i ett av <strong>12 europeiske land</strong>! For hvert oppdrag får du nye etterretnings-spor om flagg, språk, mat, geografi og historie.
+      </p>
+
+      <!-- Slik spiller du -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 text-left">
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5">
+          <div class="text-2xl mb-1">1️⃣</div>
+          <div class="font-bold text-white text-sm">Les sporet</div>
+          <p class="text-xs text-slate-400 mt-1">Bruk ledetråden fra hovedkvarteret til å finne ut hvem som IKKE kan være spionen.</p>
+        </div>
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5">
+          <div class="text-2xl mb-1">2️⃣</div>
+          <div class="font-bold text-white text-sm">Kryss ut land</div>
+          <p class="text-xs text-slate-400 mt-1">Trykk på kortene for å utelukke uskyldige land (akkurat som i «Hvem er hvem?»).</p>
+        </div>
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3.5">
+          <div class="text-2xl mb-1">3️⃣</div>
+          <div class="font-bold text-white text-sm">Avslør spionen!</div>
+          <p class="text-xs text-slate-400 mt-1">Jo færre spor du trenger før du gjetter riktig land, desto flere poeng får du!</p>
+        </div>
+      </div>
+
+      <div class="mt-6 max-w-md mx-auto">
+        <label for="detective-name" class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5 text-left">Detektivens navn</label>
+        <input type="text" id="detective-name" placeholder="Skriv fornavnet ditt..." maxlength="28"
+          class="w-full bg-slate-800 border-2 border-slate-600 rounded-2xl px-4 py-3 text-white font-bold text-base focus:outline-none focus:border-amber-400">
+      </div>
+
+      <button onclick="startMissionSeries()" class="mt-6 w-full max-w-md py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-slate-950 font-display font-bold text-xl shadow-lg btn-pop">
+        Start etterforskningen! 🕵️‍♂️
+      </button>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SKJERM 2: AKTIVT DETEKTIVBORD                                         -->
+    <!-- ===================================================================== -->
+    <section id="screen-play" class="hidden space-y-5 animate-pop">
+
+      <!-- Etterforsknings-panel (Topp) -->
+      <div class="bg-slate-900/95 border-2 border-amber-400/40 rounded-3xl p-4 sm:p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+          <div class="flex items-center gap-2.5">
+            <span id="case-badge" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider">
+              Oppdrag 1 av 5
+            </span>
+            <span id="case-codename" class="text-sm sm:text-base font-display font-bold text-white">
+              Operasjon Nordlys
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-sky-300 border border-slate-700">
+              Mulig bonus: <strong id="potential-points" class="text-amber-300">500</strong> p
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+              Gjenværende: <strong id="remaining-count" class="text-white">12</strong> land
+            </span>
+          </div>
+        </div>
+
+        <!-- Sporene -->
+        <div class="mt-4 space-y-2.5" id="clues-container">
+          <!-- Aktive ledetråder vises her -->
+        </div>
+
+        <!-- Handlingslinje -->
+        <div class="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="next-clue-btn" onclick="revealNextClue()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold text-xs sm:text-sm shadow btn-pop flex items-center gap-1.5">
+              <span>📡</span> Be om neste spor (-100 p)
+            </button>
+            <button onclick="clearEliminations()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs sm:text-sm border border-slate-700 btn-pop">
+              ↺ Angre utkryssinger
+            </button>
+          </div>
+
+          <button id="accuse-mode-btn" onclick="toggleAccuseMode()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-md btn-pop flex items-center gap-1.5">
+            <span>🎯</span> Jeg vet hvem spionen er!
+          </button>
+        </div>
+
+        <!-- Anklage-banner (vises når spilleren klikker «Jeg vet hvem spionen er!») -->
+        <div id="accuse-banner" class="hidden mt-4 bg-rose-500/20 border-2 border-rose-400 rounded-2xl p-3.5 flex items-center justify-between gap-3 animate-pop">
+          <div class="text-xs sm:text-sm font-bold text-rose-100">
+            🎯 <strong>Anklagemodus er PÅ:</strong> Trykk nå på landet du tror spionen gjemmer seg i!
+          </div>
+          <button onclick="toggleAccuseMode()" class="px-3 py-1 rounded-lg bg-rose-950 text-rose-200 text-xs font-bold shrink-0">
+            Avbryt
+          </button>
+        </div>
+      </div>
+
+      <!-- 12 Mistenkte land (Kort-rutenett) -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+            Trykk på land for å krysse dem ut (eller trykk «ⓘ Fakta» for å sjekke ledetråder)
+          </span>
+        </div>
+        <div id="suspects-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          <!-- 12 kort rendres av JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SKJERM 3: SLUTTDIPLOM (ETTER 5 OPPDRAG)                               -->
+    <!-- ===================================================================== -->
+    <section id="screen-finale" class="hidden bg-white text-slate-900 rounded-3xl p-6 sm:p-10 shadow-2xl border-8 border-double border-amber-400 max-w-2xl mx-auto w-full text-center animate-pop">
+      <div class="text-5xl sm:text-6xl mb-2">🕵️‍♂️🏆</div>
+      <div class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-indigo-700">Samfunnsfag • 6. trinn</div>
+      <h2 class="text-3xl sm:text-4xl font-display font-bold text-slate-900 mt-1">MESTERDETEKTIV I EUROPA</h2>
+
+      <p class="text-slate-600 text-sm sm:text-base mt-2">
+        Dette beviset tildeles spesialagent
+      </p>
+
+      <div id="finale-detective-name" class="text-2xl sm:text-4xl font-display font-bold text-indigo-700 my-2 py-2 px-6 border-b-2 border-dashed border-amber-400 inline-block">
+        Detektiv
+      </div>
+
+      <p class="text-slate-700 text-sm sm:text-base max-w-md mx-auto mt-2">
+        for å ha løst alle 5 etterforskningsoppdragene om europeisk geografi, språk, kultur og historie!
+      </p>
+
+      <div class="mt-6 bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 max-w-sm mx-auto">
+        <div class="text-xs font-extrabold uppercase text-amber-800">Total poengsum</div>
+        <div class="text-4xl font-display font-bold text-slate-900 mt-1"><span id="finale-total-score">0</span> / 2500 p</div>
+        <div id="finale-rank" class="mt-2 inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">
+          Sjefsdetektiv
+        </div>
+      </div>
+
+      <div class="mt-6 bg-blue-50 border border-blue-200 rounded-2xl p-3.5 text-xs sm:text-sm text-blue-900 font-semibold">
+        📸 <strong>Tips til Showbie:</strong> Ta et skjermbilde av dette beviset og last det opp i samfunnsfagmappen!
+      </div>
+
+      <button onclick="resetToStart()" class="mt-6 px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow btn-pop">
+        🔄 Spill en ny runde
+      </button>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: FAKTAKORT OM ET LAND (HJELPEMIDDEL UNDER UNDERSØKELSEN)         -->
+  <!-- ===================================================================== -->
+  <div id="dossier-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeDossier(event)">
+    <div class="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-sky-200 animate-pop" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div id="dos-flag" class="w-14 h-10 rounded-lg overflow-hidden flag-shadow shrink-0"></div>
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700">Etterretningsmappe</span>
+            <h3 id="dos-name" class="text-2xl font-display font-bold text-slate-900 leading-none mt-0.5">Land</h3>
+          </div>
+        </div>
+        <button onclick="closeDossier()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div id="dos-body" class="mt-4 space-y-2.5 text-sm text-slate-700">
+        <!-- Fylles ut av JS -->
+      </div>
+
+      <button onclick="closeDossier()" class="mt-6 w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm btn-pop">
+        Lukk mappe
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: RESULTAT AV ANKLAGE (RIKTIG / FEIL)                            -->
+  <!-- ===================================================================== -->
+  <div id="verdict-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl text-center animate-pop">
+      <div id="verdict-icon" class="text-5xl mb-2">🎉</div>
+      <h3 id="verdict-title" class="text-2xl font-display font-bold text-slate-900">Spionen er avslørt!</h3>
+      <div id="verdict-flag" class="w-24 h-16 mx-auto my-3 rounded-xl overflow-hidden flag-shadow"></div>
+      <p id="verdict-text" class="text-slate-600 text-sm sm:text-base leading-relaxed">
+        Forklaring her.
+      </p>
+      <div id="verdict-points-pill" class="mt-4 inline-block px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-sm">
+        +400 poeng!
+      </div>
+      <button id="verdict-next-btn" onclick="handleVerdictContinue()" class="mt-6 w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow btn-pop">
+        Neste oppdrag ➔
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. INLINE SVG-FLAGG
+    // =========================================================================
+    const FLAGS = {
+      no: `<svg viewBox="0 0 22 16" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="22" height="16" fill="#BA0C2F"/><path d="M6 0h4v16H6zM0 6h22v4H0z" fill="#fff"/><path d="M7 0h2v16H7zM0 7h22v2H0z" fill="#00205B"/></svg>`,
+      se: `<svg viewBox="0 0 16 10" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="10" fill="#006AA7"/><path d="M5 0h2v10H5zM0 4h16v2H0z" fill="#FECC02"/></svg>`,
+      dk: `<svg viewBox="0 0 37 28" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="37" height="28" fill="#C8102E"/><path d="M12 0h4v28h-4zM0 12h37v4H0z" fill="#fff"/></svg>`,
+      fi: `<svg viewBox="0 0 18 11" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="18" height="11" fill="#fff"/><path d="M5 0h3v11H5zM0 4h18v3H0z" fill="#003580"/></svg>`,
+      is: `<svg viewBox="0 0 25 18" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="25" height="18" fill="#02529C"/><path d="M7 0h4v18H7zM0 7h25v4H0z" fill="#fff"/><path d="M8 0h2v18H8zM0 8h25v2H0z" fill="#DC1E35"/></svg>`,
+      gb: `<svg viewBox="0 0 60 30" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><clipPath id="gb-c"><path d="M0,0 v30 h60 v-30 z"/></clipPath><g clip-path="url(#gb-c)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="2"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>`,
+      de: `<svg viewBox="0 0 5 3" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="5" height="3" fill="#FFCE00"/><rect width="5" height="2" fill="#DD0000"/><rect width="5" height="1" fill="#000"/></svg>`,
+      fr: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#ED2939"/><rect width="2" height="2" fill="#fff"/><rect width="1" height="2" fill="#002395"/></svg>`,
+      es: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#AA151B"/><rect y="0.5" width="3" height="1" fill="#F1BF00"/><rect x="0.72" y="0.78" width="0.26" height="0.44" rx="0.04" fill="#AA151B" stroke="#78350f" stroke-width="0.03"/><circle cx="0.85" cy="1" r="0.06" fill="#F1BF00"/></svg>`,
+      it: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#CE2B37"/><rect width="2" height="2" fill="#fff"/><rect width="1" height="2" fill="#009246"/></svg>`,
+      gr: `<svg viewBox="0 0 27 18" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="27" height="18" fill="#0D5EAF"/><path d="M0 2h27v2H0zm0 4h27v2H0zm0 4h27v2H0zm0 4h27v2H0z" fill="#fff"/><rect width="10" height="10" fill="#0D5EAF"/><path d="M4 0h2v10H4zM0 4h10v2H0z" fill="#fff"/></svg>`,
+      nl: `<svg viewBox="0 0 9 6" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="9" height="6" fill="#21468B"/><rect width="9" height="4" fill="#fff"/><rect width="9" height="2" fill="#AE1C28"/></svg>`,
+      pl: `<svg viewBox="0 0 8 5" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="8" height="5" fill="#DC143C"/><rect width="8" height="2.5" fill="#fff"/></svg>`,
+      at: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#ED2939"/><rect y="0.667" width="3" height="0.667" fill="#fff"/></svg>`,
+      pt: `<svg viewBox="0 0 30 20" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="3.6" fill="#FFCC00"/><rect x="10.6" y="8.4" width="2.8" height="3.2" rx="0.8" fill="#fff" stroke="#FF0000" stroke-width="0.5"/></svg>`,
+      ro: `<svg viewBox="0 0 3 2" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#CE1126"/><rect width="2" height="2" fill="#FCD116"/><rect width="1" height="2" fill="#002B7F"/></svg>`
+    };
+
+    // =========================================================================
+    // 2. DATABASE OVER DE 12 MISTENKTE LANDENE MED EGENSKAPER
+    // =========================================================================
+    const SUSPECT_COUNTRIES = [
+      {
+        id: 'no', name: 'Norge', capital: 'Oslo', region: 'Nord-Europa',
+        hasCrossFlag: true, hasRedInFlag: true, hasCoast: true, isIsland: false,
+        greeting: 'Hei / Bures', food: 'Fårikål og brunost',
+        summary: 'Ligger i Skandinavia med lang kyst mot Atlanterhavet. Har rødt, hvitt og blått korsflagg.'
+      },
+      {
+        id: 'se', name: 'Sverige', capital: 'Stockholm', region: 'Nord-Europa',
+        hasCrossFlag: true, hasRedInFlag: false, hasCoast: true, isIsland: false,
+        greeting: 'Hej / Tjena', food: 'Köttbullar og kanelbullar',
+        summary: 'Ligger i Skandinavia ved Østersjøen. Har gult og blått korsflagg – helt uten rødt!'
+      },
+      {
+        id: 'fi', name: 'Finland', capital: 'Helsingfors', region: 'Nord-Europa',
+        hasCrossFlag: true, hasRedInFlag: false, hasCoast: true, isIsland: false,
+        greeting: 'Moi / Kiitos (Takk)', food: 'Laksesuppe og karelsk pirog',
+        summary: 'Kalles «de tusen sjøers land» og er kjent for sauna. Har hvitt og blått korsflagg.'
+      },
+      {
+        id: 'is', name: 'Island', capital: 'Reykjavik', region: 'Nord-Europa',
+        hasCrossFlag: true, hasRedInFlag: true, hasCoast: true, isIsland: true,
+        greeting: 'Góðan daginn', food: 'Skyr og lammekjøtt',
+        summary: 'Øystat langt nord i Atlanterhavet med vulkaner, varme kilder og ingen mygg!'
+      },
+      {
+        id: 'gb', name: 'Storbritannia', capital: 'London', region: 'Vest-Europa',
+        hasCrossFlag: true, hasRedInFlag: true, hasCoast: true, isIsland: true,
+        greeting: 'Hello / Thank you', food: 'Fish and chips og te',
+        summary: 'Øyrike i Vest-Europa der bilene kjører på venstre side av veien.'
+      },
+      {
+        id: 'fr', name: 'Frankrike', capital: 'Paris', region: 'Vest-Europa',
+        hasCrossFlag: false, hasRedInFlag: true, hasCoast: true, isIsland: false,
+        greeting: 'Bonjour / Merci', food: 'Baguette, croissant og crêpes',
+        summary: 'Stort land i Vest-Europa med blått, hvitt og rødt stripet flagg og Eiffeltårnet.'
+      },
+      {
+        id: 'nl', name: 'Nederland', capital: 'Amsterdam', region: 'Vest-Europa',
+        hasCrossFlag: false, hasRedInFlag: true, hasCoast: true, isIsland: false,
+        greeting: 'Hallo / Dank je wel', food: 'Stroopwafels og goudaost',
+        summary: 'Paddeflatt land med kanaler, vindmøller og tulipaner. Ligger delvis under havet.'
+      },
+      {
+        id: 'de', name: 'Tyskland', capital: 'Berlin', region: 'Sentral-Europa',
+        hasCrossFlag: false, hasRedInFlag: true, hasCoast: true, isIsland: false,
+        greeting: 'Guten Tag / Danke', food: 'Bratwurst og Brezel (kringle)',
+        summary: 'Landet i EU med flest innbyggere (over 84 mill.). Svart, rødt og gult flagg.'
+      },
+      {
+        id: 'at', name: 'Østerrike', capital: 'Wien', region: 'Sentral-Europa',
+        hasCrossFlag: false, hasRedInFlag: true, hasCoast: false, isIsland: false,
+        greeting: 'Servus / Danke', food: 'Wienerschnitzel og Apfelstrudel',
+        summary: 'Alpeland i Sentral-Europa uten kystlinje mot havet. Hjemlandet til Mozart.'
+      },
+      {
+        id: 'es', name: 'Spania', capital: 'Madrid', region: 'Sør-Europa',
+        hasCrossFlag: false, hasRedInFlag: true, hasCoast: true, isIsland: false,
+        greeting: '¡Hola! / Gracias', food: 'Paella, tapas og churros',
+        summary: 'Varmt land på Den iberiske halvøy, kjent for flamenco og sen middag.'
+      },
+      {
+        id: 'it', name: 'Italia', capital: 'Roma', region: 'Sør-Europa',
+        hasCrossFlag: false, hasRedInFlag: true, hasCoast: true, isIsland: false,
+        greeting: 'Ciao / Grazie', food: 'Pizza, pasta og gelato',
+        summary: 'Ligner på en støvel i Middelhavet. Har grønt, hvitt og rødt flagg.'
+      },
+      {
+        id: 'ro', name: 'Romania', capital: 'București', region: 'Sørøst-Europa',
+        hasCrossFlag: false, hasRedInFlag: true, hasCoast: true, isIsland: false,
+        greeting: 'Bună ziua / Mulțumesc', food: 'Sarmale og papanași',
+        summary: 'Grenser til Svartehavet, kjent for fjellkjeden Karpatene og Transilvania.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. DE 5 ETTERFORSKNINGSOPPDRAGENE (MED PROGRESSIVE LEDETRÅDER)
+    // =========================================================================
+    const MISSIONS = [
+      {
+        codename: 'Operasjon Midnattssol',
+        targetId: 'fi',
+        clues: [
+          'Spionen har gjemt seg i et land som har et <strong>kors i flagget</strong> (kryss ut alle land uten korsflagg!).',
+          'Satellittbilder viser at flagget til dette landet <strong>IKKE har fargen rødt</strong> i seg.',
+          'Avlytting av en telefonsamtale avslørte at spionen sa <strong>«Kiitos»</strong> (takk) og gikk inn i en varm <strong>sauna</strong>!'
+        ],
+        explanation: 'Spionen var i Finland! Finland har blått og hvitt korsflagg (uten rødt), «Kiitos» betyr takk på finsk, og landet er berømt for sauna.'
+      },
+      {
+        codename: 'Operasjon Alpenøkkel',
+        targetId: 'at',
+        clues: [
+          'Spionen oppholder seg i et land som <strong>IKKE er en øy</strong> og som <strong>IKKE har kors i flagget</strong>.',
+          'Etterretningen melder at spionen er i et land som <strong>IKKE har kystlinje mot havet</strong> (innlandsstat)!',
+          'I hovedstaden til dette landet spiser spionen <strong>Wienerschnitzel</strong> mens hen lytter til musikk komponert av <strong>Mozart</strong>.'
+        ],
+        explanation: 'Spionen var i Østerrike! Østerrike er det eneste landet på brettet helt uten kystlinje mot havet, og Wien er Mozarts musikkby.'
+      },
+      {
+        codename: 'Operasjon Karavell',
+        targetId: 'es',
+        clues: [
+          'Spionen befant seg i et land i <strong>Sør-Europa eller Sørøst-Europa</strong> med kyst mot Middelhavet eller Svartehavet.',
+          'Flagget til landet har <strong>IKKE fargen blått eller grønt</strong> – bare rødt og gult!',
+          'Spionen bestilte en stor panne med <strong>paella</strong> og takket servitøren med å si <strong>«¡Muchas gracias!»</strong>.'
+        ],
+        explanation: 'Spionen var i Spania! Spania har rødt og gult flagg, paella som nasjonalrett og «Gracias» betyr takk på spansk.'
+      },
+      {
+        codename: 'Operasjon Vulkanskygge',
+        targetId: 'is',
+        clues: [
+          'Spionen har flyktet til en <strong>øy</strong> i Europa (kryss ut alle land på fastlandet!).',
+          'Spionen ble sett badende i en <strong>utendørs varm kilde</strong> mens det snødde rundt.',
+          'På dette stedet finnes det over 30 aktive vulkaner, <strong>ingen mygg</strong>, og folk sier <strong>«Takk fyrir»</strong>.'
+        ],
+        explanation: 'Spionen var på Island! Island er en øystat uten mygg, med varme kilder og aktiv vulkanisme.'
+      },
+      {
+        codename: 'Operasjon Svartehav',
+        targetId: 'ro',
+        clues: [
+          'Spionen er i et land der språket <strong>stammer fra latin</strong> (i slekt med italiensk, fransk og spansk).',
+          'Landet har <strong>IKKE kyst mot Atlanterhavet</strong>, og flagget har tre loddrette striper i <strong>blått, gult og rødt</strong>.',
+          'Spionen ble sist sett nær <strong>fjellkjeden Karpatene</strong> og Bran-slottet i <strong>Transilvania</strong>!'
+        ],
+        explanation: 'Spionen var i Romania! Rumensk er et romansk språk i slekt med latin, flagget er blått-gult-rødt, og Transilvania ligger i Romania.'
+      }
+    ];
+
+    // =========================================================================
+    // 4. LYDEFFEKTER
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'clue') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.setValueAtTime(680, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.1);
+            g.gain.setValueAtTime(0.16, now + i * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.4);
+            o.start(now + i * 0.1);
+            o.stop(now + i * 0.1 + 0.4);
+          });
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(200, now);
+          osc.frequency.linearRampToValueAtTime(135, now + 0.28);
+          gain.gain.setValueAtTime(0.13, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    // =========================================================================
+    // 5. SPILLTILSTAND & LOGIKK
+    // =========================================================================
+    let detectiveName = 'Spesialagent';
+    let missionIndex = 0;
+    let cluesRevealed = 1;
+    let eliminatedIds = new Set();
+    let totalScore = 0;
+    let accuseMode = false;
+    let wrongGuessesThisCase = 0;
+    let caseSolved = false;
+
+    function resetToStart() {
+      document.getElementById('screen-play').classList.add('hidden');
+      document.getElementById('screen-finale').classList.add('hidden');
+      document.getElementById('verdict-modal').classList.add('hidden');
+      document.getElementById('header-score-box').classList.add('hidden');
+      document.getElementById('restart-header-btn').classList.add('hidden');
+      document.getElementById('screen-intro').classList.remove('hidden');
+    }
+
+    function startMissionSeries() {
+      const inputName = document.getElementById('detective-name').value.trim();
+      detectiveName = inputName || 'Spesialagent';
+      missionIndex = 0;
+      totalScore = 0;
+
+      document.getElementById('screen-intro').classList.add('hidden');
+      document.getElementById('screen-finale').classList.add('hidden');
+      document.getElementById('screen-play').classList.remove('hidden');
+      document.getElementById('header-score-box').classList.remove('hidden');
+      document.getElementById('restart-header-btn').classList.remove('hidden');
+
+      loadMission(0);
+    }
+
+    function loadMission(idx) {
+      missionIndex = idx;
+      cluesRevealed = 1;
+      eliminatedIds = new Set();
+      accuseMode = false;
+      wrongGuessesThisCase = 0;
+      caseSolved = false;
+
+      document.getElementById('accuse-banner').classList.add('hidden');
+      updateAccuseButtonUI();
+      renderMissionUI();
+      renderSuspectsGrid();
+      playTone('clue');
+    }
+
+    function getPotentialPoints() {
+      const base = 600 - (cluesRevealed * 100) - (wrongGuessesThisCase * 100);
+      return Math.max(100, base);
+    }
+
+    function renderMissionUI() {
+      const mission = MISSIONS[missionIndex];
+      document.getElementById('header-case-num').textContent = `${missionIndex + 1}/${MISSIONS.length}`;
+      document.getElementById('header-points').textContent = totalScore;
+
+      document.getElementById('case-badge').textContent = `Oppdrag ${missionIndex + 1} av ${MISSIONS.length}`;
+      document.getElementById('case-codename').textContent = mission.codename;
+      document.getElementById('potential-points').textContent = getPotentialPoints();
+      document.getElementById('remaining-count').textContent = SUSPECT_COUNTRIES.length - eliminatedIds.size;
+
+      // Vis avslørte ledetråder
+      const cluesBox = document.getElementById('clues-container');
+      let html = '';
+      for (let i = 0; i < cluesRevealed; i++) {
+        html += `
+          <div class="bg-slate-800/90 border border-amber-400/30 rounded-2xl p-3.5 flex items-start gap-3 animate-pop">
+            <span class="px-2.5 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-extrabold shrink-0 mt-0.5">
+              Spor ${i + 1}
+            </span>
+            <p class="text-sm sm:text-base text-slate-100 leading-snug">${mission.clues[i]}</p>
+          </div>
+        `;
+      }
+      cluesBox.innerHTML = html;
+
+      // Oppdater «Be om neste spor»-knapp
+      const nextClueBtn = document.getElementById('next-clue-btn');
+      if (cluesRevealed >= mission.clues.length) {
+        nextClueBtn.disabled = true;
+        nextClueBtn.innerHTML = '<span>📡</span> Alle 3 spor er åpnet';
+      } else {
+        nextClueBtn.disabled = false;
+        nextClueBtn.innerHTML = `<span>📡</span> Be om spor ${cluesRevealed + 1} (-100 p)`;
+      }
+    }
+
+    function revealNextClue() {
+      const mission = MISSIONS[missionIndex];
+      if (cluesRevealed < mission.clues.length) {
+        cluesRevealed++;
+        playTone('clue');
+        renderMissionUI();
+      }
+    }
+
+    function clearEliminations() {
+      eliminatedIds.clear();
+      playTone('click');
+      renderMissionUI();
+      renderSuspectsGrid();
+    }
+
+    function toggleAccuseMode() {
+      accuseMode = !accuseMode;
+      const banner = document.getElementById('accuse-banner');
+      if (accuseMode) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+      updateAccuseButtonUI();
+      renderSuspectsGrid();
+    }
+
+    function updateAccuseButtonUI() {
+      const btn = document.getElementById('accuse-mode-btn');
+      if (accuseMode) {
+        btn.className = 'px-5 py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs sm:text-sm shadow-md ring-2 ring-white btn-pop flex items-center gap-1.5';
+        btn.innerHTML = '<span>🎯</span> Velg et land under...';
+      } else {
+        btn.className = 'px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-md btn-pop flex items-center gap-1.5';
+        btn.innerHTML = '<span>🎯</span> Jeg vet hvem spionen er!';
+      }
+    }
+
+    function renderSuspectsGrid() {
+      const grid = document.getElementById('suspects-grid');
+      grid.innerHTML = SUSPECT_COUNTRIES.map(c => {
+        const isElim = eliminatedIds.has(c.id);
+        const ringClass = accuseMode && !isElim
+          ? 'border-rose-400 ring-2 ring-rose-400/50 bg-slate-800 cursor-pointer'
+          : (isElim ? 'border-slate-800 bg-slate-900/60 eliminated' : 'border-slate-700 bg-slate-800/90 hover:border-sky-400 cursor-pointer');
+
+        return `
+          <div onclick="handleSuspectClick('${c.id}')" id="card-${c.id}"
+            class="suspect-card relative rounded-2xl p-3.5 border-2 ${ringClass} flex flex-col justify-between select-none">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-12 h-8 rounded overflow-hidden flag-shadow shrink-0">
+                  ${FLAGS[c.id]}
+                </div>
+                <button type="button" onclick="openDossier(event, '${c.id}')"
+                  class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-sky-300 text-[11px] font-bold transition"
+                  title="Åpne faktamappe om ${c.name}">
+                  ⓘ Fakta
+                </button>
+              </div>
+
+              <div class="mt-2.5">
+                <div class="font-bold text-white text-base leading-tight">${c.name}</div>
+                <div class="text-xs text-slate-400 mt-0.5">${c.capital} • ${c.region}</div>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-bold">
+              ${isElim
+                ? '<span class="text-rose-400">✕ Utelukket</span>'
+                : (accuseMode
+                    ? '<span class="text-rose-300 animate-pulse">🎯 Velg som spion!</span>'
+                    : '<span class="text-slate-400">Trykk for å krysse ut</span>')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleSuspectClick(countryId) {
+      if (accuseMode) {
+        evaluateAccusation(countryId);
+        return;
+      }
+
+      playTone('click');
+      if (eliminatedIds.has(countryId)) {
+        eliminatedIds.delete(countryId);
+      } else {
+        eliminatedIds.add(countryId);
+      }
+      renderMissionUI();
+      renderSuspectsGrid();
+    }
+
+    function evaluateAccusation(chosenId) {
+      const mission = MISSIONS[missionIndex];
+      const chosenCountry = SUSPECT_COUNTRIES.find(c => c.id === chosenId);
+      const targetCountry = SUSPECT_COUNTRIES.find(c => c.id === mission.targetId);
+
+      if (chosenId === mission.targetId) {
+        // RIKTIG!
+        caseSolved = true;
+        const earned = getPotentialPoints();
+        totalScore += earned;
+        playTone('win');
+
+        document.getElementById('header-points').textContent = totalScore;
+        document.getElementById('verdict-icon').textContent = '🎉';
+        document.getElementById('verdict-title').textContent = `Riktig! Spionen var i ${targetCountry.name}!`;
+        document.getElementById('verdict-flag').innerHTML = FLAGS[targetCountry.id];
+        document.getElementById('verdict-text').textContent = mission.explanation;
+        document.getElementById('verdict-points-pill').textContent = `+${earned} poeng! ⭐`;
+        document.getElementById('verdict-points-pill').className = 'mt-4 inline-block px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-sm';
+
+        const nextBtn = document.getElementById('verdict-next-btn');
+        nextBtn.textContent = missionIndex + 1 >= MISSIONS.length ? 'Se detektiv-beviset 🏆' : 'Neste oppdrag ➔';
+        document.getElementById('verdict-modal').classList.remove('hidden');
+      } else {
+        // FEIL GJETTING
+        wrongGuessesThisCase++;
+        eliminatedIds.add(chosenId);
+        accuseMode = false;
+        document.getElementById('accuse-banner').classList.add('hidden');
+        updateAccuseButtonUI();
+        renderMissionUI();
+        renderSuspectsGrid();
+        playTone('wrong');
+
+        const card = document.getElementById(`card-${chosenId}`);
+        if (card) card.classList.add('animate-shake');
+
+        // Vis kort feilmelding i verdict-modal
+        document.getElementById('verdict-icon').textContent = '🕵️‍♂️❌';
+        document.getElementById('verdict-title').textContent = `Ikke i ${chosenCountry.name}!`;
+        document.getElementById('verdict-flag').innerHTML = FLAGS[chosenCountry.id];
+        document.getElementById('verdict-text').textContent =
+          `Spionen ble ikke funnet i ${chosenCountry.name}. Vi har krysset ut landet fra listen – les sporene nøye og prøv igjen!`;
+        document.getElementById('verdict-points-pill').textContent = '-100 mulige bonuspoeng';
+        document.getElementById('verdict-points-pill').className = 'mt-4 inline-block px-4 py-1.5 rounded-full bg-rose-100 text-rose-900 font-extrabold text-sm';
+        document.getElementById('verdict-next-btn').textContent = 'Fortsett å lete 🔍';
+        document.getElementById('verdict-modal').classList.remove('hidden');
+      }
+    }
+
+    function handleVerdictContinue() {
+      document.getElementById('verdict-modal').classList.add('hidden');
+      if (!caseSolved) return;
+
+      if (missionIndex + 1 < MISSIONS.length) {
+        loadMission(missionIndex + 1);
+      } else {
+        showFinaleScreen();
+      }
+    }
+
+    function showFinaleScreen() {
+      playTone('win');
+      document.getElementById('screen-play').classList.add('hidden');
+      document.getElementById('screen-finale').classList.remove('hidden');
+
+      document.getElementById('finale-detective-name').textContent = detectiveName;
+      document.getElementById('finale-total-score').textContent = totalScore;
+
+      let rank = 'Junior-detektiv 🔎';
+      if (totalScore >= 2200) rank = 'Superagent i Europa 🌟';
+      else if (totalScore >= 1700) rank = 'Sjefsdetektiv 🎖️';
+      else if (totalScore >= 1200) rank = 'Feltagent 🧭';
+
+      document.getElementById('finale-rank').textContent = rank;
+    }
+
+    // =========================================================================
+    // 6. FAKTAMAPPE FOR HVERT LAND
+    // =========================================================================
+    function openDossier(event, countryId) {
+      event.stopPropagation();
+      const c = SUSPECT_COUNTRIES.find(item => item.id === countryId);
+      if (!c) return;
+
+      document.getElementById('dos-flag').innerHTML = FLAGS[c.id];
+      document.getElementById('dos-name').textContent = c.name;
+      document.getElementById('dos-body').innerHTML = `
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <strong class="text-slate-900">Hovedstad:</strong> ${c.capital} (${c.region})
+        </div>
+        <div class="bg-sky-50 p-3 rounded-xl border border-sky-200">
+          <strong class="text-sky-900">Språk & hilsen:</strong> «${c.greeting}»
+        </div>
+        <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+          <strong class="text-amber-900">Kjent mat:</strong> ${c.food}
+        </div>
+        <p class="text-slate-600 pt-1 leading-relaxed">${c.summary}</p>
+      `;
+
+      document.getElementById('dossier-modal').classList.remove('hidden');
+    }
+
+    function closeDossier(event) {
+      if (!event || event.target.id === 'dossier-modal') {
+        document.getElementById('dossier-modal').classList.add('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
